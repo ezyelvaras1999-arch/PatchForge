@@ -1,0 +1,27 @@
+{
+  "appId": "com.patchforge.skyrimle",
+  "productName": "Skyrim LE PatchForge",
+  "directories": {
+    "output": "release"
+  },
+  "extraMetadata": {
+    "name": "skyrim-le-patchforge",
+    "version": "1.0.0",
+    "description": "Automacao de patches SPID, KID e OnlyPatch para Skyrim LE",
+    "author": "PatchForge",
+    "main": "electron/main.cjs"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/main.cjs"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "Skyrim-LE-PatchForge-${version}-Portable.exe"
+  }
+}

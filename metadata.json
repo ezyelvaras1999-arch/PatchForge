@@ -1,0 +1,6 @@
+{
+  "name": "Skyrim LE PatchForge",
+  "description": "Ferramenta para Skyrim Legendary Edition que lê arquivos ESP/ESM e pastas do MO2/Vortex para automatizar patches SPID, KID e OnlyPatch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
