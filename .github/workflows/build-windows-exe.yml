@@ -1,0 +1,40 @@
+name: Build Windows EXE (Skyrim LE PatchForge)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias do projeto
+        run: npm install
+
+      - name: Compilar aplicacao web (Vite)
+        run: npm run build
+
+      - name: Instalar Electron e Electron Builder
+        run: npm install --no-save electron electron-builder
+
+      - name: Empacotar executavel portatil Windows (.exe)
+        run: npx electron-builder --config electron-builder.json --win --portable --publish never
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar .exe nos Artifacts do GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skyrim-LE-PatchForge-Windows-EXE
+          path: release/*.exe
+          retention-days: 30
