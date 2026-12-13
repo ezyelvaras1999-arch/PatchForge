@@ -19,13 +19,13 @@ jobs:
           node-version: '22'
 
       - name: Instalar dependencias do projeto
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Compilar aplicacao web (Vite)
         run: npm run build
 
       - name: Instalar Electron e Electron Builder
-        run: npm install --no-save electron electron-builder
+        run: npm install --no-save --legacy-peer-deps electron electron-builder
 
       - name: Empacotar executavel portatil Windows (.exe)
         run: npx electron-builder --config electron-builder.json --win --portable --publish never
