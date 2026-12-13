@@ -28,7 +28,7 @@ jobs:
         run: npm install --no-save --legacy-peer-deps electron electron-builder
 
       - name: Empacotar executavel portatil Windows (.exe)
-        run: npx electron-builder --config electron-builder.json --win --portable --publish never
+        run: npx electron-builder --config electron-builder.json --win portable --x64 --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
