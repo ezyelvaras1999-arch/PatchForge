@@ -13,7 +13,8 @@
   },
   "files": [
     "dist/**/*",
-    "electron/main.cjs"
+    "electron/main.cjs",
+    "!node_modules/**/*"
   ],
   "win": {
     "target": [
