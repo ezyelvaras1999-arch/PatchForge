@@ -8,9 +8,13 @@ import {
   writePackageToDirectoryHandle,
   type GeneratedIniFile,
 } from '../core/modExporter';
-import type {ModManagerTarget} from '../types/skyrim';
+import {getTranslator} from '../i18n/translations';
+import type {EnvironmentScanResult, I18nLocale, ModManagerTarget} from '../types/skyrim';
 
 interface ExportModalProps {
+  locale: I18nLocale;
+  isDesktop: boolean;
+  scannedEnv: EnvironmentScanResult | null;
   isOpen: boolean;
   packName: string;
   packVersion: string;
@@ -25,10 +29,14 @@ interface ExportModalProps {
     modManager?: ModManagerTarget;
   }) => void;
   onRequestDirectoryHandle: () => Promise<FileSystemDirectoryHandle | null>;
+  onDesktopWritten?: () => void;
   onClose: () => void;
 }
 
 export function ExportModal({
+  locale,
+  isDesktop,
+  scannedEnv,
   isOpen,
   packName,
   packVersion,
@@ -38,9 +46,12 @@ export function ExportModal({
   directoryHandle,
   onUpdatePackMeta,
   onRequestDirectoryHandle,
+  onDesktopWritten,
   onClose,
 }: ExportModalProps) {
+  const t = getTranslator(locale);
   const [includeMetaIni, setIncludeMetaIni] = useState(true);
+  const [activateInMo2, setActivateInMo2] = useState(true);
   const [writeResult, setWriteResult] = useState<{
     status: 'idle' | 'writing' | 'done' | 'error';
     message: string;
@@ -63,17 +74,17 @@ export function ExportModal({
     triggerBlobDownload(zipBytes, safeFile, 'application/zip');
     setWriteResult({
       status: 'done',
-      message: `Pacote "${safeFile}" gerado com ${files.length} arquivos pronto para instalar no ${modManager}.`,
+      message: `${safeFile} (${files.length})`,
     });
   };
 
   const handleDownloadPs1 = () => {
     const script = buildPowerShellInstaller(opts);
-    const safeFile = 'Instalar-' + opts.packName.replace(/[^a-zA-Z0-9_\-]/g, '_') + '.ps1';
+    const safeFile = 'Install-' + opts.packName.replace(/[^a-zA-Z0-9_\-]/g, '_') + '.ps1';
     triggerBlobDownload(script, safeFile, 'text/plain;charset=utf-8');
     setWriteResult({
       status: 'done',
-      message: `Script PowerShell "${safeFile}" baixado. Execute-o informando sua pasta MO2\\mods ou Skyrim\\Data.`,
+      message: `${safeFile}`,
     });
   };
 
@@ -82,12 +93,51 @@ export function ExportModal({
     triggerBlobDownload(bytes, 'SkyrimLE-PatchForge-GitHub-Source.zip', 'application/zip');
     setWriteResult({
       status: 'done',
-      message: `Código-fonte completo (${fileCount} arquivos, incluindo Electron e GitHub Actions) baixado. Envie para o GitHub para gerar o .EXE na aba Actions.`,
+      message: `SkyrimLE-PatchForge-GitHub-Source.zip (${fileCount})`,
     });
   };
 
   const handleWriteDirect = async () => {
-    setWriteResult({status: 'writing', message: 'Gravando arquivos na pasta selecionada...'});
+    setWriteResult({status: 'writing', message: t.exportModal.writingDisk});
+
+    if (isDesktop && window.patchForgeDesktop) {
+      try {
+        let targetRootPath = scannedEnv?.rootPath || '';
+        if (!targetRootPath) {
+          const picked = await window.patchForgeDesktop.pickFolder(t.loadorder.browseFolder);
+          if (!picked) {
+            setWriteResult({status: 'idle', message: ''});
+            return;
+          }
+          targetRootPath = picked;
+        }
+        const res = await window.patchForgeDesktop.applyPatchToDisk({
+          manager: scannedEnv?.manager || (modManager === 'Vortex' ? 'Vortex' : 'MO2'),
+          targetRootPath,
+          modsDir: scannedEnv?.modsDir,
+          profilesDir: scannedEnv?.profilesDir,
+          activeProfile: scannedEnv?.activeProfile,
+          packName: opts.packName,
+          packVersion: opts.packVersion,
+          packAuthor: opts.packAuthor,
+          files: opts.files.map((f) => ({path: f.path, content: f.content})),
+          includeMetaIni,
+          activateInMo2,
+        });
+        setWriteResult({
+          status: 'done',
+          message: `${t.exportModal.desktopSuccess} ${res.destRoot} (${res.writtenCount})`,
+        });
+        onDesktopWritten?.();
+      } catch (err) {
+        setWriteResult({
+          status: 'error',
+          message: err instanceof Error ? err.message : 'Write failed',
+        });
+      }
+      return;
+    }
+
     try {
       let handle = directoryHandle;
       if (!handle) {
@@ -96,23 +146,19 @@ export function ExportModal({
       if (!handle) {
         setWriteResult({
           status: 'error',
-          message:
-            'A escrita direta não está disponível neste navegador/iframe ou foi cancelada. Use "Baixar Pacote .ZIP" ou o script ".PS1".',
+          message: t.toasts.noBrowserWriteSupport,
         });
         return;
       }
       const res = await writePackageToDirectoryHandle(handle, opts);
       setWriteResult({
         status: 'done',
-        message: `${res.writtenPaths.length} arquivos gravados em "${res.baseLabel}". Atualize (F5) o MO2 ou faça Deploy no Vortex.`,
+        message: `${t.exportModal.desktopSuccess} ${res.baseLabel} (${res.writtenPaths.length})`,
       });
     } catch (err) {
       setWriteResult({
         status: 'error',
-        message:
-          err instanceof Error
-            ? `Não foi possível gravar diretamente (${err.message}). Baixe o pacote .ZIP para instalar no ${modManager}.`
-            : 'Falha ao gravar na pasta selecionada.',
+        message: err instanceof Error ? err.message : t.toasts.directAccessBlocked,
       });
     }
   };
@@ -122,12 +168,12 @@ export function ExportModal({
       <div className="w-full max-w-2xl rounded-lg border border-[#323846] bg-[#14171C] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#252A34] px-5 py-4">
           <h2 className="font-display text-base font-semibold text-[#F3EFE6]">
-            Exportar e Aplicar Pacote de Patch
+            {t.exportModal.title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar exportação"
+            aria-label={t.common.cancel}
             className="rounded p-1 text-[#9CA3AF] hover:bg-[#222730] hover:text-[#E6E3DC]"
           >
             <X className="h-4 w-4" />
@@ -138,7 +184,7 @@ export function ExportModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Nome do Mod / Pacote
+                {t.exportModal.packName}
               </label>
               <input
                 type="text"
@@ -149,7 +195,9 @@ export function ExportModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9CA3AF]">Versão</label>
+              <label className="block text-xs font-medium text-[#9CA3AF]">
+                {t.exportModal.version}
+              </label>
               <input
                 type="text"
                 value={packVersion}
@@ -162,7 +210,7 @@ export function ExportModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Gerenciador de Mods Alvo
+                {t.exportModal.targetManager}
               </label>
               <div className="mt-1.5 flex gap-2">
                 <button
@@ -191,7 +239,9 @@ export function ExportModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9CA3AF]">Autor</label>
+              <label className="block text-xs font-medium text-[#9CA3AF]">
+                {t.exportModal.author}
+              </label>
               <input
                 type="text"
                 value={packAuthor}
@@ -202,33 +252,43 @@ export function ExportModal({
           </div>
 
           {modManager === 'MO2' && (
-            <label className="flex items-center gap-2 text-xs text-[#D1D5DB]">
-              <input
-                type="checkbox"
-                checked={includeMetaIni}
-                onChange={(e) => setIncludeMetaIni(e.target.checked)}
-                className="h-4 w-4 accent-[#C9A86A]"
-              />
-              Incluir <span className="font-mono text-[#DFBE7F]">meta.ini</span> para registro automático na lista do MO2
-            </label>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs text-[#D1D5DB]">
+                <input
+                  type="checkbox"
+                  checked={includeMetaIni}
+                  onChange={(e) => setIncludeMetaIni(e.target.checked)}
+                  className="h-4 w-4 accent-[#C9A86A]"
+                />
+                {t.exportModal.includeMetaIni}
+              </label>
+              {isDesktop && scannedEnv?.manager === 'MO2' && (
+                <label className="flex items-center gap-2 text-xs text-[#D1D5DB]">
+                  <input
+                    type="checkbox"
+                    checked={activateInMo2}
+                    onChange={(e) => setActivateInMo2(e.target.checked)}
+                    className="h-4 w-4 accent-[#C9A86A]"
+                  />
+                  {t.exportModal.activateInMo2}
+                </label>
+              )}
+            </div>
           )}
 
-          {/* File output summary */}
           <div className="rounded border border-[#252A34] bg-[#0F1216] p-3.5">
             <div className="text-xs font-medium text-[#9CA3AF] tabular-nums">
-              Estrutura do pacote ({files.length} arquivo{files.length !== 1 ? 's' : ''} de patch)
+              {t.exportModal.packageStructure} ({files.length})
             </div>
             {files.length === 0 ? (
-              <div className="mt-2 text-xs text-[#DC2626]">
-                Nenhuma regra ativa para exportar. Crie ou ative ao menos uma regra antes de exportar.
-              </div>
+              <div className="mt-2 text-xs text-[#DC2626]">{t.exportModal.noActiveRules}</div>
             ) : (
               <ul className="mt-2 max-h-36 space-y-1 overflow-y-auto font-mono text-xs text-[#E6E3DC]">
                 {files.map((f) => (
                   <li key={f.path} className="flex items-center justify-between gap-2">
                     <span className="truncate">{f.path}</span>
                     <span className="shrink-0 text-[11px] text-[#8E95A2] tabular-nums">
-                      {f.framework} · {f.ruleCount} linhas
+                      {f.framework} · {f.ruleCount} {t.exportModal.linesCount}
                     </span>
                   </li>
                 ))}
@@ -237,6 +297,9 @@ export function ExportModal({
                 )}
               </ul>
             )}
+            <div className="mt-2.5 border-t border-[#1D222B] pt-2 text-[11px] text-[#8E95A2]">
+              {t.exportModal.noBomReminder}
+            </div>
           </div>
 
           {writeResult.status !== 'idle' && (
@@ -264,7 +327,7 @@ export function ExportModal({
               className="inline-flex items-center gap-2 rounded border border-[#2D3440] bg-[#1A1E25] px-3.5 py-2 text-xs font-medium text-[#E6E3DC] hover:border-[#C9A86A]/50 disabled:opacity-40 whitespace-nowrap"
             >
               <Terminal className="h-4 w-4 text-[#C9A86A]" />
-              Script .PS1
+              {t.exportModal.downloadPs1}
             </button>
 
             <button
@@ -273,7 +336,7 @@ export function ExportModal({
               className="inline-flex items-center gap-2 rounded border border-[#2D3440] bg-[#1A1E25] px-3.5 py-2 text-xs font-medium text-[#E6E3DC] hover:border-[#C9A86A]/50 whitespace-nowrap"
             >
               <Code2 className="h-4 w-4 text-[#C9A86A]" />
-              Código GitHub (.ZIP para .EXE)
+              {t.exportModal.downloadSourceZip}
             </button>
           </div>
 
@@ -285,7 +348,7 @@ export function ExportModal({
               className="inline-flex items-center gap-2 rounded border border-[#C9A86A]/50 bg-[#1B1812] px-4 py-2 text-xs font-medium text-[#DFBE7F] hover:bg-[#282218] disabled:opacity-40 whitespace-nowrap"
             >
               <FolderOutput className="h-4 w-4" />
-              Aplicar na Pasta Local
+              {isDesktop ? t.exportModal.applyDesktopDisk : t.exportModal.applyBrowserFolder}
             </button>
 
             <button
@@ -295,7 +358,7 @@ export function ExportModal({
               className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] disabled:opacity-40 whitespace-nowrap"
             >
               <Archive className="h-4 w-4" />
-              Baixar .ZIP ({modManager})
+              {t.exportModal.downloadZip} ({modManager})
             </button>
           </div>
         </div>

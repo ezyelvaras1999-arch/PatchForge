@@ -1,12 +1,24 @@
 import {AlertTriangle, CheckCircle2, Copy, Plus, Trash2, XCircle} from 'lucide-react';
 import {useMemo} from 'react';
 import {serializeKidRule, validateKidRule} from '../core/patchEngine';
-import type {ExistingPatchFile, KidRule, KidTargetType, PluginInfo} from '../types/skyrim';
+import {simulateKidRule} from '../core/ruleSimulator';
+import {getTranslator} from '../i18n/translations';
+import type {
+  ExistingPatchFile,
+  I18nLocale,
+  KidRule,
+  KidTargetType,
+  PluginInfo,
+  TesRecord,
+} from '../types/skyrim';
+import {RuleSimulationPreview} from './RuleSimulationPreview';
 
 interface KidBuilderViewProps {
+  locale: I18nLocale;
   rules: KidRule[];
   loadedPlugins: PluginInfo[];
   existingPatches: ExistingPatchFile[];
+  records: TesRecord[];
   selectedRuleId: string | null;
   onSelectRule: (id: string) => void;
   onAddRule: () => void;
@@ -40,9 +52,11 @@ const KID_TARGET_TYPES: KidTargetType[] = [
 const QUICK_KID_TRAITS = ['Enchanted', '-Enchanted', 'Playable', '-Playable', 'Bound', 'Staves'];
 
 export function KidBuilderView({
+  locale,
   rules,
   loadedPlugins,
   existingPatches,
+  records,
   selectedRuleId,
   onSelectRule,
   onAddRule,
@@ -50,6 +64,8 @@ export function KidBuilderView({
   onUpdateRule,
   onDeleteRule,
 }: KidBuilderViewProps) {
+  const t = getTranslator(locale);
+
   const activeRule = useMemo(
     () => rules.find((r) => r.id === selectedRuleId) || rules[0] || null,
     [rules, selectedRuleId],
@@ -58,12 +74,17 @@ export function KidBuilderView({
   const diagnosticsById = useMemo(() => {
     const map = new Map<string, ReturnType<typeof validateKidRule>>();
     for (const r of rules) {
-      map.set(r.id, validateKidRule(r, rules, loadedPlugins, existingPatches));
+      map.set(r.id, validateKidRule(r, rules, loadedPlugins, existingPatches, locale));
     }
     return map;
-  }, [rules, loadedPlugins, existingPatches]);
+  }, [rules, loadedPlugins, existingPatches, locale]);
 
   const activeDiag = activeRule ? diagnosticsById.get(activeRule.id) : null;
+
+  const simulation = useMemo(
+    () => (activeRule ? simulateKidRule(activeRule, records) : null),
+    [activeRule, records],
+  );
 
   const appendTrait = (trait: string) => {
     if (!activeRule) return;
@@ -81,11 +102,9 @@ export function KidBuilderView({
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-xl font-bold tracking-wide text-[#F3EFE6]">
-            Construtor KID (_KID.ini)
+            {t.kid.title}
           </h1>
-          <p className="mt-1 text-sm text-[#9CA3AF]">
-            Injete keywords existentes ou criadas dinamicamente em armas, armaduras, feitiços, poções e livros sem tocar nos plugins originais.
-          </p>
+          <p className="mt-1 text-sm text-[#9CA3AF]">{t.kid.subtitle}</p>
         </div>
 
         <button
@@ -94,26 +113,26 @@ export function KidBuilderView({
           className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4" />
-          Nova Regra KID
+          {t.kid.newRule}
         </button>
       </div>
 
       {/* Rule List */}
       <div className="rounded-lg border border-[#252A34] bg-[#14171C]">
         <div className="border-b border-[#252A34] px-4 py-2.5 text-xs font-medium text-[#9CA3AF]">
-          Regras KID configuradas ({rules.length})
+          {t.kid.rulesConfigured} ({rules.length})
         </div>
 
         {rules.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-sm text-[#9CA3AF]">Nenhuma regra KID criada ainda.</p>
+            <p className="text-sm text-[#9CA3AF]">{t.kid.emptyState}</p>
             <button
               type="button"
               onClick={onAddRule}
               className="mt-3 inline-flex items-center gap-1.5 rounded border border-[#C9A86A]/50 bg-[#1B1812] px-4 py-2 text-xs font-medium text-[#DFBE7F] hover:bg-[#282218]"
             >
               <Plus className="h-3.5 w-3.5" />
-              Criar Primeira Regra KID
+              {t.kid.createFirst}
             </button>
           </div>
         ) : (
@@ -135,7 +154,7 @@ export function KidBuilderView({
                       checked={rule.enabled}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => onUpdateRule(rule.id, {enabled: e.target.checked})}
-                      aria-label="Ativar regra"
+                      aria-label={t.common.enableRule}
                       className="h-4 w-4 accent-[#C9A86A]"
                     />
 
@@ -147,7 +166,7 @@ export function KidBuilderView({
                       <div className="mt-0.5 truncate text-[11px] text-[#8E95A2]">
                         <span>{rule.targetFile}</span>
                         <span aria-hidden="true"> · </span>
-                        <span>Alvos: {rule.targets || 'Todos do tipo'}</span>
+                        <span>{t.kid.targetsPrefix}: {rule.targets || t.kid.allOfType}</span>
                       </div>
                     </div>
                   </div>
@@ -156,19 +175,19 @@ export function KidBuilderView({
                     {diag?.severity === 'error' && (
                       <span className="inline-flex items-center gap-1 text-xs text-[#DC2626]">
                         <XCircle className="h-3.5 w-3.5" />
-                        Erro
+                        {t.common.error}
                       </span>
                     )}
                     {diag?.severity === 'warning' && (
                       <span className="inline-flex items-center gap-1 text-xs text-[#D97706]">
                         <AlertTriangle className="h-3.5 w-3.5" />
-                        Aviso
+                        {t.common.warning}
                       </span>
                     )}
                     {diag?.severity === 'valid' && (
                       <span className="inline-flex items-center gap-1 text-xs text-[#22C55E]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Válido
+                        {t.common.valid}
                       </span>
                     )}
 
@@ -178,7 +197,7 @@ export function KidBuilderView({
                         e.stopPropagation();
                         onDuplicateRule(rule.id);
                       }}
-                      title="Duplicar regra"
+                      title={t.common.duplicate}
                       className="rounded p-1.5 text-[#8E95A2] hover:bg-[#252A34] hover:text-[#E6E3DC]"
                     >
                       <Copy className="h-3.5 w-3.5" />
@@ -190,7 +209,7 @@ export function KidBuilderView({
                         e.stopPropagation();
                         onDeleteRule(rule.id);
                       }}
-                      title="Remover regra"
+                      title={t.common.remove}
                       className="rounded p-1.5 text-[#8E95A2] hover:bg-[#2B181A] hover:text-[#F87171]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -207,7 +226,7 @@ export function KidBuilderView({
       {activeRule && (
         <section className="rounded-lg border border-[#252A34] bg-[#14171C] p-5">
           <h2 className="border-b border-[#252A34] pb-3 font-display text-base font-semibold text-[#F3EFE6]">
-            Editor da Regra KID Selecionada
+            {t.kid.editorTitle}
           </h2>
 
           {activeDiag && (
@@ -238,7 +257,7 @@ export function KidBuilderView({
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Arquivo de Destino (_KID.ini)
+                {t.kid.targetFileLabel}
               </label>
               <input
                 type="text"
@@ -251,33 +270,33 @@ export function KidBuilderView({
 
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Comentário Descritivo (opcional)
+                {t.kid.commentLabel}
               </label>
               <input
                 type="text"
                 value={activeRule.comment}
                 onChange={(e) => onUpdateRule(activeRule.id, {comment: e.target.value})}
-                placeholder="Ex.: Marcar armaduras pesadas de mod"
+                placeholder={t.kid.commentPlaceholder}
                 className="mt-1.5 w-full rounded border border-[#2A303B] bg-[#0D0F12] px-3 py-2 text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Keyword (FormID~Plugin ou novo EditorID dinâmico)
+                {t.kid.keywordLabel}
               </label>
               <input
                 type="text"
                 value={activeRule.keyword}
                 onChange={(e) => onUpdateRule(activeRule.id, {keyword: e.target.value})}
-                placeholder="0x1E711~Skyrim.esm ou Custom_Keyword"
+                placeholder="0x1E711~Skyrim.esm / Custom_Keyword"
                 className="mt-1.5 w-full rounded border border-[#2A303B] bg-[#0D0F12] px-3 py-2 font-mono text-xs text-[#DFBE7F] focus:border-[#C9A86A] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Tipo de Item Alvo (Type)
+                {t.kid.targetTypeLabel}
               </label>
               <select
                 value={activeRule.targetType}
@@ -286,9 +305,9 @@ export function KidBuilderView({
                 }
                 className="mt-1.5 w-full rounded border border-[#2A303B] bg-[#0D0F12] px-3 py-2 text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
               >
-                {KID_TARGET_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                {KID_TARGET_TYPES.map((kt) => (
+                  <option key={kt} value={kt}>
+                    {kt}
                   </option>
                 ))}
               </select>
@@ -297,7 +316,7 @@ export function KidBuilderView({
             <div className="md:col-span-2">
               <div className="flex items-center justify-between gap-2">
                 <label className="block text-xs font-medium text-[#9CA3AF]">
-                  Alvos (FormIDs~Plugin, EditorIDs, nomes, caminhos .nif ou Plugin.esp inteiro)
+                  {t.kid.targetsLabel}
                 </label>
                 {loadedPlugins.length > 0 && (
                   <select
@@ -311,7 +330,7 @@ export function KidBuilderView({
                     }}
                     className="rounded border border-[#2A303B] bg-[#181C22] px-2 py-1 text-[11px] text-[#DFBE7F] focus:outline-none"
                   >
-                    <option value="">+ Inserir Plugin Inteiro</option>
+                    <option value="">{t.kid.insertWholePlugin}</option>
                     {loadedPlugins.map((p) => (
                       <option key={p.filename} value={p.filename}>
                         {p.filename}
@@ -324,31 +343,31 @@ export function KidBuilderView({
                 rows={3}
                 value={activeRule.targets}
                 onChange={(e) => onUpdateRule(activeRule.id, {targets: e.target.value})}
-                placeholder="Ex.: 0x12EB7~Skyrim.esm, 0x13989~Skyrim.esm ou MyArmorMod.esp"
+                placeholder="0x12EB7~Skyrim.esm, 0x13989~Skyrim.esm"
                 className="mt-1.5 w-full rounded border border-[#2A303B] bg-[#0D0F12] p-3 font-mono text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Traits (opcional)
+                {t.kid.traitsLabel}
               </label>
               <input
                 type="text"
                 value={activeRule.traits}
                 onChange={(e) => onUpdateRule(activeRule.id, {traits: e.target.value})}
-                placeholder="Ex.: Enchanted,Playable"
+                placeholder="Enchanted,Playable"
                 className="mt-1.5 w-full rounded border border-[#2A303B] bg-[#0D0F12] px-3 py-2 font-mono text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
               />
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {QUICK_KID_TRAITS.map((t) => (
+                {QUICK_KID_TRAITS.map((tr) => (
                   <button
-                    key={t}
+                    key={tr}
                     type="button"
-                    onClick={() => appendTrait(t)}
+                    onClick={() => appendTrait(tr)}
                     className="rounded border border-[#2A303B] bg-[#181C22] px-2 py-0.5 font-mono text-[11px] text-[#9CA3AF] hover:border-[#C9A86A]/50 hover:text-[#DFBE7F]"
                   >
-                    + {t}
+                    + {tr}
                   </button>
                 ))}
               </div>
@@ -356,7 +375,7 @@ export function KidBuilderView({
 
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF]">
-                Chance (%) (opcional, padrão 100)
+                {t.kid.chanceLabel}
               </label>
               <input
                 type="number"
@@ -371,11 +390,13 @@ export function KidBuilderView({
           </div>
 
           <div className="mt-4 rounded border border-[#262B35] bg-[#0D0F12] p-3">
-            <div className="text-[11px] text-[#8E95A2]">Linha gerada no _KID.ini</div>
+            <div className="text-[11px] text-[#8E95A2]">{t.kid.generatedLine}</div>
             <pre className="mt-1 overflow-x-auto font-mono text-xs text-[#DFBE7F]">
               {serializeKidRule(activeRule)}
             </pre>
           </div>
+
+          {simulation && <RuleSimulationPreview locale={locale} result={simulation} />}
         </section>
       )}
     </div>

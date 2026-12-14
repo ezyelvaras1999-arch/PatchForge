@@ -14,7 +14,9 @@ function collectProjectSourceFiles(rootDir: string): Record<string, string> {
     for (const entry of entries) {
       if (entry.isDirectory()) {
         if (ignoredDirs.has(entry.name)) continue;
-        walk(path.join(dir, entry.name), relBase ? `${relBase}/${entry.name}` : entry.name);
+        const nextRel = relBase ? `${relBase}/${entry.name}` : entry.name;
+        if (nextRel === 'public/assets/aistudio') continue;
+        walk(path.join(dir, entry.name), nextRel);
       } else if (entry.isFile()) {
         if (ignoredFiles.has(entry.name)) continue;
         const relPath = relBase ? `${relBase}/${entry.name}` : entry.name;

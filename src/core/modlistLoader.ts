@@ -1,4 +1,4 @@
-import type {ExistingPatchFile, ModEntry, PluginInfo} from '../types/skyrim';
+import type {ExistingPatchFile, ModEntry, PluginInfo, SkyPatcherHazard} from '../types/skyrim';
 
 export function parseModlistTxt(content: string): {name: string; enabled: boolean; priority: number}[] {
   const lines = content
@@ -6,19 +6,16 @@ export function parseModlistTxt(content: string): {name: string; enabled: boolea
     .map((l) => l.trim())
     .filter((l) => l.length > 0 && !l.startsWith('#'));
 
-  // MO2 stores modlist.txt in reverse priority (top of file = highest priority)
   const modLines = lines.filter((l) => l.startsWith('+') || l.startsWith('-') || l.startsWith('*'));
   const total = modLines.length;
 
-  return modLines.map((line, idx) => {
-    const enabled = line.startsWith('+') || line.startsWith('*');
-    const name = line.slice(1).trim();
-    return {
-      name,
-      enabled,
+  return modLines
+    .filter((l) => !l.endsWith('_separator'))
+    .map((line, idx) => ({
+      name: line.slice(1).trim(),
+      enabled: line.startsWith('+') || line.startsWith('*'),
       priority: total - idx - 1,
-    };
-  });
+    }));
 }
 
 export function parsePluginsTxt(content: string): {filename: string; enabled: boolean; index: number}[] {
@@ -29,7 +26,6 @@ export function parsePluginsTxt(content: string): {filename: string; enabled: bo
 
   return lines.map((line, idx) => {
     const hasPrefix = line.startsWith('*');
-    // In Skyrim LE plugins.txt, active plugins are listed without '*', or with '*' in MO2/SSE conventions
     const filename = hasPrefix ? line.slice(1).trim() : line;
     return {
       filename,
@@ -41,12 +37,12 @@ export function parsePluginsTxt(content: string): {filename: string; enabled: bo
 
 export function detectIniFramework(relativePath: string): 'SPID' | 'KID' | 'OnlyPatch' | null {
   const normalized = relativePath.replace(/\\/g, '/').toLowerCase();
+  if (normalized.includes('skse/plugins/skypatcher/')) {
+    return normalized.includes('.ini') ? 'OnlyPatch' : null;
+  }
   if (!normalized.endsWith('.ini')) return null;
   if (normalized.endsWith('_distr.ini')) return 'SPID';
   if (normalized.endsWith('_kid.ini')) return 'KID';
-  if (normalized.includes('skse/plugins/skypatcher/') || normalized.includes('skypatcher/')) {
-    return 'OnlyPatch';
-  }
   return null;
 }
 
@@ -55,6 +51,9 @@ export interface ImportedDirectoryResult {
   plugins: PluginInfo[];
   existingPatches: ExistingPatchFile[];
   espFilesToParse: {file: File; modName?: string}[];
+  bsaFiles: File[];
+  stringFiles: {relPath: string; file: File}[];
+  skypatcherHazards: SkyPatcherHazard[];
   detectedManager: 'MO2' | 'Vortex' | 'Data';
 }
 
@@ -66,6 +65,9 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
   const modsMap = new Map<string, ModEntry>();
   const existingPatches: ExistingPatchFile[] = [];
   const espFilesToParse: {file: File; modName?: string}[] = [];
+  const bsaFiles: File[] = [];
+  const stringFiles: {relPath: string; file: File}[] = [];
+  const skypatcherHazards: SkyPatcherHazard[] = [];
 
   let detectedManager: 'MO2' | 'Vortex' | 'Data' = 'Data';
 
@@ -80,7 +82,7 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
 
     if (lower.includes('/mods/') || lower.endsWith('/modlist.txt') || lower === 'modlist.txt') {
       detectedManager = 'MO2';
-    } else if (lower.includes('vortex') || lower.includes('__folder_managed_by_vortex')) {
+    } else if (lower.includes('vortex') || lower.includes('__folder_managed_by_vortex') || lower.includes('vortex.deployment.json')) {
       detectedManager = 'Vortex';
     }
 
@@ -94,8 +96,7 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
   }
 
   if (modlistContent) {
-    const parsedMods = parseModlistTxt(modlistContent);
-    for (const m of parsedMods) {
+    for (const m of parseModlistTxt(modlistContent)) {
       modsMap.set(m.name.toLowerCase(), {
         id: m.name,
         name: m.name,
@@ -115,14 +116,13 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
     const parts = rel.split('/').filter(Boolean);
     const lower = rel.toLowerCase();
 
-    // Infer mod folder name if inside MO2/mods/<ModName>/... or root/<ModName>/...
-    let modName = 'Pasta Data / Soltos';
+    let modName = 'Data';
     const modsIdx = parts.findIndex((p) => p.toLowerCase() === 'mods');
     if (modsIdx >= 0 && parts[modsIdx + 1]) {
       modName = parts[modsIdx + 1];
     } else if (parts.length >= 2 && detectedManager !== 'Data') {
       modName = parts[1];
-    } else if (parts.length >= 2 && !['data', 'skse', 'plugins', 'skypatcher'].includes(parts[0].toLowerCase())) {
+    } else if (parts.length >= 2 && !['data', 'skse', 'plugins', 'skypatcher', 'strings'].includes(parts[0].toLowerCase())) {
       modName = parts[0];
     }
 
@@ -152,7 +152,20 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
         entry.plugins.push(file.name);
       }
       espFilesToParse.push({file, modName: entry.name});
+    } else if (lower.endsWith('.bsa')) {
+      bsaFiles.push(file);
+    } else if (lower.endsWith('.strings') || lower.endsWith('.dlstrings') || lower.endsWith('.ilstrings')) {
+      const idx = lower.indexOf('strings/');
+      stringFiles.push({relPath: idx >= 0 ? lower.slice(idx) : `strings/${file.name.toLowerCase()}`, file});
     } else {
+      if (lower.includes('skse/plugins/skypatcher/') && lower.includes('.ini') && !lower.endsWith('.ini')) {
+        skypatcherHazards.push({
+          modName,
+          relativePath: rel,
+          reason: 'backup_ini_read',
+        });
+      }
+
       const framework = detectIniFramework(rel);
       if (framework) {
         const rawContent = await file.text();
@@ -181,12 +194,10 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
     }
   }
 
-  // Build PluginInfo list from loadorder.txt or plugins.txt
   const plugins: PluginInfo[] = [];
   const loadSource = loadOrderContent || pluginsContent;
   if (loadSource) {
-    const parsed = parsePluginsTxt(loadSource);
-    for (const p of parsed) {
+    for (const p of parsePluginsTxt(loadSource)) {
       plugins.push({
         filename: p.filename,
         enabled: p.enabled,
@@ -204,6 +215,9 @@ export async function analyzeFileList(files: File[]): Promise<ImportedDirectoryR
     plugins,
     existingPatches,
     espFilesToParse,
+    bsaFiles,
+    stringFiles,
+    skypatcherHazards,
     detectedManager,
   };
 }

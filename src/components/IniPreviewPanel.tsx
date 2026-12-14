@@ -1,14 +1,18 @@
 import {Check, Copy, Download, FileText} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {triggerBlobDownload, type GeneratedIniFile} from '../core/modExporter';
+import {getTranslator} from '../i18n/translations';
+import type {I18nLocale} from '../types/skyrim';
 
 interface IniPreviewPanelProps {
+  locale: I18nLocale;
   files: GeneratedIniFile[];
   errorCount: number;
   warningCount: number;
 }
 
-export function IniPreviewPanel({files, errorCount, warningCount}: IniPreviewPanelProps) {
+export function IniPreviewPanel({locale, files, errorCount, warningCount}: IniPreviewPanelProps) {
+  const t = getTranslator(locale);
   const [selectedPath, setSelectedPath] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
@@ -35,25 +39,24 @@ export function IniPreviewPanel({files, errorCount, warningCount}: IniPreviewPan
     <aside className="flex w-full flex-col border-t border-[#252A34] bg-[#12151A] xl:w-[360px] xl:shrink-0 xl:border-t-0 xl:border-l">
       <div className="border-b border-[#252A34] p-4">
         <h2 className="font-display text-sm font-semibold tracking-wide text-[#E6E3DC]">
-          Prévia dos Arquivos INI
+          {t.preview.title}
         </h2>
         <div className="mt-1 flex items-center gap-2 text-xs text-[#9CA3AF] tabular-nums">
-          <span>{files.length} arquivo{files.length !== 1 ? 's' : ''}</span>
+          <span>{files.length} {t.preview.filesLabel}</span>
           <span aria-hidden="true">·</span>
           <span className={errorCount > 0 ? 'text-[#F87171]' : 'text-[#22C55E]'}>
-            {errorCount} erro{errorCount !== 1 ? 's' : ''}
+            {errorCount} {t.preview.errorsLabel}
           </span>
           <span aria-hidden="true">·</span>
           <span className={warningCount > 0 ? 'text-[#FBBF24]' : 'text-[#9CA3AF]'}>
-            {warningCount} aviso{warningCount !== 1 ? 's' : ''}
+            {warningCount} {t.preview.warningsLabel}
           </span>
         </div>
+        <div className="mt-1 text-[11px] text-[#6B7280]">{t.preview.noBomNote}</div>
       </div>
 
       {files.length === 0 ? (
-        <div className="p-6 text-center text-xs text-[#8E95A2]">
-          Ative ao menos uma regra SPID, KID ou OnlyPatch para visualizar o código INI gerado.
-        </div>
+        <div className="p-6 text-center text-xs text-[#8E95A2]">{t.preview.emptyState}</div>
       ) : (
         <>
           <div className="max-h-52 divide-y divide-[#1D222B] overflow-y-auto border-b border-[#252A34]">
@@ -74,7 +77,7 @@ export function IniPreviewPanel({files, errorCount, warningCount}: IniPreviewPan
                       <span className="truncate">{file.path}</span>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#8E95A2] tabular-nums">
-                      {file.framework} · {file.ruleCount} regra{file.ruleCount > 1 ? 's' : ''}
+                      {file.framework} · {file.ruleCount} {t.preview.rulesLabel}
                     </div>
                   </div>
                 </button>
@@ -95,7 +98,7 @@ export function IniPreviewPanel({files, errorCount, warningCount}: IniPreviewPan
                     className="inline-flex items-center gap-1 rounded border border-[#2C3340] bg-[#181C22] px-2.5 py-1 text-[11px] text-[#E6E3DC] hover:border-[#C9A86A]/50 whitespace-nowrap"
                   >
                     {copied ? <Check className="h-3 w-3 text-[#22C55E]" /> : <Copy className="h-3 w-3" />}
-                    {copied ? 'Copiado' : 'Copiar'}
+                    {copied ? t.common.copied : t.common.copy}
                   </button>
                   <button
                     type="button"

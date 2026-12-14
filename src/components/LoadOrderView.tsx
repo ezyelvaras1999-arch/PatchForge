@@ -1,15 +1,49 @@
-import {AlertTriangle, CheckCircle2, FileCode2, FolderOpen, HardDriveUpload, RotateCcw, Search} from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Cpu,
+  Database,
+  FileCode2,
+  FolderOpen,
+  HardDrive,
+  HardDriveUpload,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  XCircle,
+} from 'lucide-react';
 import {useRef, useState, type DragEvent} from 'react';
-import type {ExistingPatchFile, ModEntry, PluginInfo} from '../types/skyrim';
+import {getTranslator} from '../i18n/translations';
+import type {
+  DetectedEnvironmentCandidate,
+  EnvironmentScanResult,
+  ExistingPatchFile,
+  I18nLocale,
+  ModEntry,
+  PluginInfo,
+  SkyPatcherHazard,
+} from '../types/skyrim';
 
 interface LoadOrderViewProps {
+  locale: I18nLocale;
+  isDesktop: boolean;
+  detectedCandidates: DetectedEnvironmentCandidate[];
+  scannedEnv: EnvironmentScanResult | null;
   mods: ModEntry[];
   plugins: PluginInfo[];
   existingPatches: ExistingPatchFile[];
+  skypatcherHazards: SkyPatcherHazard[];
+  indexedRecordCount: number;
   detectedManager: 'MO2' | 'Vortex' | 'Data';
   parsingStatus: {active: boolean; fileName: string; progress: number} | null;
   hasDirectoryWriteHandle: boolean;
   directoryHandleName: string | null;
+  onSelectDesktopCandidate: (rootPath: string) => void;
+  onPickDesktopFolder: () => void;
+  onChangeDesktopProfile: (profileName: string) => void;
+  onRescanDesktop: () => void;
+  onIndexDesktop: () => void;
   onImportFiles: (files: File[]) => void;
   onConnectWritableFolder: () => void;
   onTogglePluginEnabled: (filename: string) => void;
@@ -17,18 +51,30 @@ interface LoadOrderViewProps {
 }
 
 export function LoadOrderView({
+  locale,
+  isDesktop,
+  detectedCandidates,
+  scannedEnv,
   mods,
   plugins,
   existingPatches,
+  skypatcherHazards,
+  indexedRecordCount,
   detectedManager,
   parsingStatus,
   hasDirectoryWriteHandle,
   directoryHandleName,
+  onSelectDesktopCandidate,
+  onPickDesktopFolder,
+  onChangeDesktopProfile,
+  onRescanDesktop,
+  onIndexDesktop,
   onImportFiles,
   onConnectWritableFolder,
   onTogglePluginEnabled,
   onRestoreSample,
 }: LoadOrderViewProps) {
+  const t = getTranslator(locale);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
   const [subTab, setSubTab] = useState<'plugins' | 'mods' | 'inis'>('plugins');
@@ -56,124 +102,308 @@ export function LoadOrderView({
       p.framework.toLowerCase().includes(q),
   );
 
+  const activePluginsCount = plugins.filter((p) => p.enabled).length;
+
   return (
     <div className="flex flex-1 flex-col gap-5 p-6">
-      {/* Header & Import Dropzone */}
+      {/* Desktop Native Connection OR Browser Fallback */}
       <section className="rounded-lg border border-[#282E38] bg-[#14171C] p-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <h1 className="font-display text-xl font-bold tracking-wide text-[#F3EFE6]">
-              Ordem de Carga e Mods Locais
+              {t.loadorder.title}
             </h1>
             <p className="mt-1 text-sm text-[#9CA3AF]">
-              Importe sua pasta do Mod Organizer 2, Vortex ou Skyrim Data para extrair FormIDs de arquivos{' '}
-              <span className="font-mono text-xs text-[#DFBE7F]">.esp / .esm</span> e mapear patches existentes.
+              {isDesktop ? t.loadorder.subtitleDesktop : t.loadorder.subtitleBrowser}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onConnectWritableFolder}
-              className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] whitespace-nowrap shrink-0"
-            >
-              <FolderOpen className="h-4 w-4" />
-              Conectar Pasta (Leitura/Escrita)
-            </button>
+          {isDesktop ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onPickDesktopFolder}
+                className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-4 py-2 text-xs font-medium text-[#E6E3DC] transition-colors hover:border-[#C9A86A]/50 hover:bg-[#222730] whitespace-nowrap shrink-0"
+              >
+                <FolderOpen className="h-4 w-4 text-[#C9A86A]" />
+                {t.loadorder.browseFolder}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => folderInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-4 py-2 text-xs font-medium text-[#E6E3DC] transition-colors hover:border-[#C9A86A]/50 hover:bg-[#222730] whitespace-nowrap shrink-0"
-            >
-              <FolderOpen className="h-4 w-4 text-[#C9A86A]" />
-              Selecionar Pasta (MO2/Vortex)
-            </button>
+              {scannedEnv && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onRescanDesktop}
+                    className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-3.5 py-2 text-xs font-medium text-[#E6E3DC] hover:border-[#C9A86A]/50 whitespace-nowrap shrink-0"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 text-[#C9A86A]" />
+                    {t.loadorder.rescanEnv}
+                  </button>
 
-            <button
-              type="button"
-              onClick={() => filesInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-4 py-2 text-xs font-medium text-[#E6E3DC] transition-colors hover:border-[#C9A86A]/50 hover:bg-[#222730] whitespace-nowrap shrink-0"
-            >
-              <HardDriveUpload className="h-4 w-4 text-[#C9A86A]" />
-              Carregar .ESP / .ESM
-            </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(parsingStatus?.active)}
+                    onClick={onIndexDesktop}
+                    className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] disabled:opacity-40 whitespace-nowrap shrink-0"
+                  >
+                    <Database className="h-4 w-4" />
+                    {t.loadorder.indexPlugins}
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onConnectWritableFolder}
+                className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] whitespace-nowrap shrink-0"
+              >
+                <FolderOpen className="h-4 w-4" />
+                {t.loadorder.browserConnect}
+              </button>
 
-            <button
-              type="button"
-              onClick={onRestoreSample}
-              className="inline-flex items-center gap-1.5 rounded border border-transparent px-3 py-2 text-xs font-medium text-[#9CA3AF] transition-colors hover:text-[#DFBE7F] whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Exemplo LE
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => folderInputRef.current?.click()}
+                className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-4 py-2 text-xs font-medium text-[#E6E3DC] transition-colors hover:border-[#C9A86A]/50 hover:bg-[#222730] whitespace-nowrap shrink-0"
+              >
+                <FolderOpen className="h-4 w-4 text-[#C9A86A]" />
+                {t.loadorder.browserSelectFolder}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => filesInputRef.current?.click()}
+                className="inline-flex items-center gap-2 rounded border border-[#323946] bg-[#1A1E25] px-4 py-2 text-xs font-medium text-[#E6E3DC] transition-colors hover:border-[#C9A86A]/50 hover:bg-[#222730] whitespace-nowrap shrink-0"
+              >
+                <HardDriveUpload className="h-4 w-4 text-[#C9A86A]" />
+                {t.loadorder.browserLoadEsp}
+              </button>
+
+              <button
+                type="button"
+                onClick={onRestoreSample}
+                className="inline-flex items-center gap-1.5 rounded border border-transparent px-3 py-2 text-xs font-medium text-[#9CA3AF] transition-colors hover:text-[#DFBE7F] whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t.loadorder.browserDemo}
+              </button>
+            </div>
+          )}
         </div>
 
-        <input
-          ref={folderInputRef}
-          type="file"
-          className="hidden"
-          webkitdirectory=""
-          multiple
-          onChange={(e) => {
-            const list = e.target.files ? Array.from(e.target.files) : [];
-            if (list.length > 0) onImportFiles(list);
-            e.target.value = '';
-          }}
-        />
+        {/* Desktop Auto-Detected Instances & Active Profile */}
+        {isDesktop && (
+          <div className="mt-4 space-y-3">
+            <div>
+              <div className="text-xs font-medium text-[#9CA3AF]">
+                {t.loadorder.detectedTitle}
+              </div>
+              {detectedCandidates.length === 0 && !scannedEnv ? (
+                <div className="mt-1.5 text-xs text-[#8E95A2]">{t.loadorder.noDetected}</div>
+              ) : (
+                <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {detectedCandidates.map((cand) => {
+                    const isActive =
+                      scannedEnv?.rootPath.toLowerCase() === cand.rootPath.toLowerCase();
+                    return (
+                      <button
+                        key={cand.rootPath}
+                        type="button"
+                        onClick={() => onSelectDesktopCandidate(cand.rootPath)}
+                        className={`flex items-start gap-3 rounded border p-3 text-left transition-colors ${
+                          isActive
+                            ? 'border-[#C9A86A] bg-[#1E1C16]'
+                            : 'border-[#252A34] bg-[#0F1216] hover:border-[#3A4150]'
+                        }`}
+                      >
+                        <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A86A]" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#E6E3DC]">
+                            <span className="font-mono text-[#DFBE7F]">[{cand.manager}]</span>
+                            <span className="truncate">{cand.label}</span>
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[11px] text-[#8E95A2]">
+                            {cand.rootPath}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
-        <input
-          ref={filesInputRef}
-          type="file"
-          className="hidden"
-          accept=".esp,.esm,.ini,.txt"
-          multiple
-          onChange={(e) => {
-            const list = e.target.files ? Array.from(e.target.files) : [];
-            if (list.length > 0) onImportFiles(list);
-            e.target.value = '';
-          }}
-        />
+            {scannedEnv && (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-[#252A34] bg-[#0F1216] px-4 py-3 text-xs">
+                <div className="min-w-0 space-y-1">
+                  <div className="font-mono text-[#DFBE7F]">
+                    {scannedEnv.manager} · {scannedEnv.rootPath}
+                  </div>
+                  {scannedEnv.gamePath && (
+                    <div className="truncate font-mono text-[11px] text-[#8E95A2]">
+                      Game Data: {scannedEnv.dataDir}
+                    </div>
+                  )}
+                </div>
 
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-          className={`mt-4 flex flex-col items-center justify-between gap-3 rounded border border-dashed px-4 py-3 text-xs transition-colors sm:flex-row ${
-            isDragging
-              ? 'border-[#C9A86A] bg-[#C9A86A]/10 text-[#F3EFE6]'
-              : 'border-[#2E3440] bg-[#0F1216] text-[#9CA3AF]'
-          }`}
-        >
-          <span>
-            Arraste arquivos <span className="font-mono text-[#E6E3DC]">.esp</span>,{' '}
-            <span className="font-mono text-[#E6E3DC]">.esm</span>,{' '}
-            <span className="font-mono text-[#E6E3DC]">modlist.txt</span>,{' '}
-            <span className="font-mono text-[#E6E3DC]">plugins.txt</span> ou{' '}
-            <span className="font-mono text-[#E6E3DC]">*.ini</span> para importar instantaneamente.
-          </span>
-          <div className="flex items-center gap-3 text-xs tabular-nums">
-            <span>Gerenciador: {detectedManager}</span>
-            <span aria-hidden="true">·</span>
-            {hasDirectoryWriteHandle ? (
-              <span className="inline-flex items-center gap-1 text-[#22C55E]">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Escrita direta ativa ({directoryHandleName})
-              </span>
-            ) : (
-              <span className="text-[#8E95A2]">Exportação via ZIP / Pasta</span>
+                {scannedEnv.availableProfiles.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#9CA3AF]">{t.loadorder.profileLabel}:</span>
+                    <select
+                      value={scannedEnv.activeProfile}
+                      onChange={(e) => onChangeDesktopProfile(e.target.value)}
+                      className="rounded border border-[#2A303B] bg-[#14171C] px-2.5 py-1 text-xs text-[#DFBE7F] focus:border-[#C9A86A] focus:outline-none"
+                    >
+                      {scannedEnv.availableProfiles.map((prof) => (
+                        <option key={prof} value={prof}>
+                          {prof}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SKSE DLL Status */}
+            {scannedEnv && (
+              <div className="rounded border border-[#252A34] bg-[#0F1216] p-3.5">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#9CA3AF]">
+                  <Cpu className="h-3.5 w-3.5 text-[#C9A86A]" />
+                  {t.loadorder.skseDllStatusTitle}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-3 font-mono text-[11px]">
+                  {[
+                    {label: 'OnlyPatch.dll', ok: scannedEnv.skseDlls.onlyPatchDll},
+                    {
+                      label: 'po3_SpellPerkItemDistributor.dll',
+                      ok: scannedEnv.skseDlls.spidDll,
+                    },
+                    {label: 'po3_KeywordItemDistributor.dll', ok: scannedEnv.skseDlls.kidDll},
+                    {label: 'po3_Tweaks.dll', ok: scannedEnv.skseDlls.tweaksDll},
+                    {
+                      label: 'po3_PapyrusExtender.dll',
+                      ok: scannedEnv.skseDlls.papyrusExtenderDll,
+                    },
+                  ].map((dll) => (
+                    <span
+                      key={dll.label}
+                      className={`inline-flex items-center gap-1 ${
+                        dll.ok ? 'text-[#86EFAC]' : 'text-[#8E95A2]'
+                      }`}
+                    >
+                      {dll.ok ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#22C55E]" />
+                      ) : (
+                        <XCircle className="h-3.5 w-3.5 text-[#6B7280]" />
+                      )}
+                      {dll.label}
+                    </span>
+                  ))}
+                </div>
+
+                {scannedEnv.skseDlls.skyPatcherConflictDll && (
+                  <div className="mt-3 flex items-start gap-2.5 rounded border border-[#DC2626]/40 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#FCA5A5]">
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <div className="font-semibold">{t.loadorder.conflictSkyPatcherTitle}</div>
+                      <div className="mt-0.5 text-[11px]">{t.loadorder.conflictSkyPatcherBody}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
-        </div>
+        )}
 
+        {/* Browser File Inputs & Dropzone */}
+        {!isDesktop && (
+          <>
+            <input
+              ref={folderInputRef}
+              type="file"
+              className="hidden"
+              webkitdirectory=""
+              multiple
+              onChange={(e) => {
+                const list = e.target.files ? Array.from(e.target.files) : [];
+                if (list.length > 0) onImportFiles(list);
+                e.target.value = '';
+              }}
+            />
+
+            <input
+              ref={filesInputRef}
+              type="file"
+              className="hidden"
+              accept=".esp,.esm,.bsa,.strings,.dlstrings,.ilstrings,.ini,.txt"
+              multiple
+              onChange={(e) => {
+                const list = e.target.files ? Array.from(e.target.files) : [];
+                if (list.length > 0) onImportFiles(list);
+                e.target.value = '';
+              }}
+            />
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`mt-4 flex flex-col items-center justify-between gap-3 rounded border border-dashed px-4 py-3 text-xs transition-colors sm:flex-row ${
+                isDragging
+                  ? 'border-[#C9A86A] bg-[#C9A86A]/10 text-[#F3EFE6]'
+                  : 'border-[#2E3440] bg-[#0F1216] text-[#9CA3AF]'
+              }`}
+            >
+              <span>{t.loadorder.browserDropHint}</span>
+              <div className="flex items-center gap-3 text-xs tabular-nums">
+                <span>
+                  {t.loadorder.managerLabel}: {detectedManager}
+                </span>
+                <span aria-hidden="true">·</span>
+                {hasDirectoryWriteHandle ? (
+                  <span className="inline-flex items-center gap-1 text-[#22C55E]">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {t.loadorder.directWriteActive} ({directoryHandleName})
+                  </span>
+                ) : (
+                  <span className="text-[#8E95A2]">{t.loadorder.zipExportMode}</span>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* SkyPatcher Backup .ini Hazard Warning */}
+        {skypatcherHazards.length > 0 && (
+          <div className="mt-4 rounded border border-[#D97706]/40 bg-[#D97706]/10 p-3 text-xs text-[#FCD34D]">
+            <div className="flex items-center gap-2 font-semibold">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              {t.loadorder.hazardTitle}
+            </div>
+            <p className="mt-1 text-[11px]">{t.loadorder.hazardBody}</p>
+            <ul className="mt-1.5 list-disc pl-5 font-mono text-[11px]">
+              {skypatcherHazards.map((h, i) => (
+                <li key={i}>
+                  {h.modName}: {h.relativePath}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Indexing Progress Bar */}
         {parsingStatus?.active && (
           <div className="mt-4 rounded border border-[#C9A86A]/30 bg-[#1A1812] p-3">
             <div className="flex items-center justify-between text-xs text-[#DFBE7F]">
-              <span>Lendo registros TES4: {parsingStatus.fileName}</span>
+              <span>
+                {t.loadorder.indexingLabel}: {parsingStatus.fileName}
+              </span>
               <span className="font-mono tabular-nums">{parsingStatus.progress}%</span>
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-[#0D0F12]">
@@ -186,38 +416,42 @@ export function LoadOrderView({
         )}
       </section>
 
-      {/* Summary metrics strip (unboxed text separators, tabular numerals) */}
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-[#252A34] bg-[#14171C] px-5 py-3.5 sm:grid-cols-4">
+      {/* Summary metrics strip */}
+      <div className="grid grid-cols-2 gap-4 rounded-lg border border-[#252A34] bg-[#14171C] px-5 py-3.5 sm:grid-cols-5">
         <div>
-          <div className="text-xs text-[#9CA3AF]">Plugins na Ordem</div>
+          <div className="text-xs text-[#9CA3AF]">{t.loadorder.metricPlugins}</div>
           <div className="mt-0.5 font-mono text-lg font-semibold text-[#F3EFE6] tabular-nums">
-            {plugins.filter((p) => p.enabled).length} / {plugins.length}
+            {activePluginsCount} / {plugins.length}
           </div>
         </div>
         <div>
-          <div className="text-xs text-[#9CA3AF]">Mods Detectados</div>
+          <div className="text-xs text-[#9CA3AF]">{t.loadorder.metricMods}</div>
           <div className="mt-0.5 font-mono text-lg font-semibold text-[#F3EFE6] tabular-nums">
             {mods.length}
           </div>
         </div>
         <div>
-          <div className="text-xs text-[#9CA3AF]">INIs Existentes</div>
+          <div className="text-xs text-[#9CA3AF]">{t.loadorder.metricRecords}</div>
           <div className="mt-0.5 font-mono text-lg font-semibold text-[#DFBE7F] tabular-nums">
+            {indexedRecordCount.toLocaleString()}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs text-[#9CA3AF]">{t.loadorder.metricInis}</div>
+          <div className="mt-0.5 font-mono text-lg font-semibold text-[#F3EFE6] tabular-nums">
             {existingPatches.length}
           </div>
         </div>
         <div>
-          <div className="text-xs text-[#9CA3AF]">Limite de Plugins LE</div>
+          <div className="text-xs text-[#9CA3AF]">{t.loadorder.metricLimitLe}</div>
           <div className="mt-0.5 flex items-center gap-1.5 font-mono text-lg font-semibold tabular-nums">
-            {plugins.filter((p) => p.enabled).length >= 245 ? (
+            {activePluginsCount >= 245 ? (
               <span className="inline-flex items-center gap-1 text-[#D97706]">
                 <AlertTriangle className="h-4 w-4" />
-                {plugins.filter((p) => p.enabled).length}/255
+                {activePluginsCount}/255
               </span>
             ) : (
-              <span className="text-[#22C55E]">
-                {plugins.filter((p) => p.enabled).length}/255
-              </span>
+              <span className="text-[#22C55E]">{activePluginsCount}/255</span>
             )}
           </div>
         </div>
@@ -235,7 +469,7 @@ export function LoadOrderView({
                 : 'text-[#9CA3AF] hover:text-[#E6E3DC]'
             }`}
           >
-            Plugins ({plugins.length})
+            {t.loadorder.tabPlugins} ({plugins.length})
           </button>
           <button
             type="button"
@@ -246,7 +480,7 @@ export function LoadOrderView({
                 : 'text-[#9CA3AF] hover:text-[#E6E3DC]'
             }`}
           >
-            Lista de Mods ({mods.length})
+            {t.loadorder.tabMods} ({mods.length})
           </button>
           <button
             type="button"
@@ -257,7 +491,7 @@ export function LoadOrderView({
                 : 'text-[#9CA3AF] hover:text-[#E6E3DC]'
             }`}
           >
-            Patches Existentes ({existingPatches.length})
+            {t.loadorder.tabInis} ({existingPatches.length})
           </button>
         </div>
 
@@ -267,7 +501,7 @@ export function LoadOrderView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar lista..."
+            placeholder={t.loadorder.filterPlaceholder}
             className="w-full rounded border border-[#2A303B] bg-[#14171C] py-1.5 pr-3 pl-8 text-xs text-[#E6E3DC] placeholder-[#6B7280] focus:border-[#C9A86A] focus:outline-none"
           />
         </div>
@@ -280,18 +514,18 @@ export function LoadOrderView({
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#252A34] bg-[#181C22] text-[#9CA3AF]">
-                  <th className="px-4 py-2.5 font-medium">Ordem</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 font-medium">Arquivo Plugin</th>
-                  <th className="px-4 py-2.5 font-medium">Origem / Mod</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Registros Lidos</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colOrder}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colState}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colPlugin}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colModSource}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t.loadorder.colRecords}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1E232B]">
                 {filteredPlugins.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-[#8E95A2]">
-                      Nenhum plugin carregado. Importe sua pasta do MO2/Vortex ou carregue arquivos .esp/.esm.
+                      {t.loadorder.noPluginsEmpty}
                     </td>
                   </tr>
                 ) : (
@@ -317,7 +551,7 @@ export function LoadOrderView({
                           >
                             {plugin.enabled ? '✓' : ''}
                           </span>
-                          {plugin.enabled ? 'Ativo' : 'Desativado'}
+                          {plugin.enabled ? t.common.active : t.common.disabled}
                         </button>
                       </td>
                       <td className="px-4 font-mono text-[#E6E3DC]">
@@ -325,10 +559,17 @@ export function LoadOrderView({
                         {plugin.isMaster && (
                           <span className="ml-2 text-[11px] text-[#C9A86A]">· Master</span>
                         )}
+                        {plugin.isLocalized && (
+                          <span className="ml-2 text-[11px] text-[#8E95A2]">
+                            · {t.loadorder.localizedBadge}
+                          </span>
+                        )}
                       </td>
-                      <td className="px-4 text-[#9CA3AF]">{plugin.modFolder || 'Pasta Data'}</td>
+                      <td className="px-4 text-[#9CA3AF]">
+                        {plugin.modFolder || t.loadorder.dataFolderFallback}
+                      </td>
                       <td className="px-4 text-right font-mono text-[#E6E3DC] tabular-nums">
-                        {plugin.recordCount.toLocaleString('pt-BR')}
+                        {plugin.recordCount.toLocaleString()}
                       </td>
                     </tr>
                   ))
@@ -343,18 +584,18 @@ export function LoadOrderView({
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#252A34] bg-[#181C22] text-[#9CA3AF]">
-                  <th className="px-4 py-2.5 font-medium">Prioridade</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 font-medium">Nome do Mod</th>
-                  <th className="px-4 py-2.5 font-medium">Frameworks Detectados</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Plugins</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colPriority}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colState}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colModName}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.loadorder.colFrameworks}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t.loadorder.colPluginsCount}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1E232B]">
                 {filteredMods.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-[#8E95A2]">
-                      Nenhum mod carregado no momento.
+                      {t.loadorder.noModsEmpty}
                     </td>
                   </tr>
                 ) : (
@@ -371,7 +612,7 @@ export function LoadOrderView({
                         </td>
                         <td className="px-4">
                           <span className={mod.enabled ? 'text-[#22C55E]' : 'text-[#8E95A2]'}>
-                            {mod.enabled ? 'Ativo' : 'Inativo'}
+                            {mod.enabled ? t.common.active : t.common.inactive}
                           </span>
                         </td>
                         <td className="px-4 font-medium text-[#E6E3DC]">{mod.name}</td>
@@ -394,7 +635,7 @@ export function LoadOrderView({
           <div className="divide-y divide-[#1E232B]">
             {filteredPatches.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-[#8E95A2]">
-                Nenhum arquivo _DISTR.ini, _KID.ini ou SkyPatcher/*.ini encontrado na pasta importada.
+                {t.loadorder.noInisEmpty}
               </div>
             ) : (
               filteredPatches.map((patch) => (
@@ -412,7 +653,9 @@ export function LoadOrderView({
                       <span aria-hidden="true"> · </span>
                       <span>{patch.modName}</span>
                       <span aria-hidden="true"> · </span>
-                      <span>{patch.lineCount} linhas de regra</span>
+                      <span>
+                        {patch.lineCount} {t.loadorder.linesCount}
+                      </span>
                     </div>
                   </div>
                   <button
@@ -422,7 +665,7 @@ export function LoadOrderView({
                     }
                     className="rounded border border-[#2D3440] bg-[#1A1E25] px-3 py-1.5 text-xs font-medium text-[#E6E3DC] hover:border-[#C9A86A]/50 whitespace-nowrap shrink-0"
                   >
-                    {inspectedPatch?.id === patch.id ? 'Fechar Código' : 'Inspecionar INI'}
+                    {inspectedPatch?.id === patch.id ? t.loadorder.closeIni : t.loadorder.inspectIni}
                   </button>
                 </div>
               ))
@@ -431,7 +674,7 @@ export function LoadOrderView({
             {inspectedPatch && (
               <div className="bg-[#0D0F12] p-4">
                 <div className="mb-2 text-xs font-medium text-[#DFBE7F]">
-                  Conteúdo de {inspectedPatch.relativePath}
+                  {t.loadorder.iniContentOf} {inspectedPatch.relativePath}
                 </div>
                 <pre className="max-h-60 overflow-auto rounded border border-[#252A34] bg-[#12151A] p-3 font-mono text-xs leading-relaxed text-[#D1D5DB]">
                   {inspectedPatch.rawContent}

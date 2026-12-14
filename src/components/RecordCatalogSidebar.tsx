@@ -1,8 +1,10 @@
 import {CheckSquare, ClipboardPaste, Plus, Search, Square} from 'lucide-react';
 import {useMemo, useState} from 'react';
-import type {RecordCategory, TesRecord, WorkspaceTab} from '../types/skyrim';
+import {getTranslator} from '../i18n/translations';
+import type {I18nLocale, RecordCategory, TesRecord, WorkspaceTab} from '../types/skyrim';
 
 interface RecordCatalogSidebarProps {
+  locale: I18nLocale;
   records: TesRecord[];
   activeTab: WorkspaceTab;
   selectedIds: string[];
@@ -14,22 +16,15 @@ interface RecordCatalogSidebarProps {
   onOpenPasteModal: () => void;
 }
 
-const CATEGORY_FILTERS: {value: 'ALL' | RecordCategory; label: string}[] = [
-  {value: 'ALL', label: 'Todos'},
-  {value: 'WEAP', label: 'Armas (WEAP)'},
-  {value: 'ARMO', label: 'Armaduras (ARMO)'},
-  {value: 'SPEL', label: 'Feitiços (SPEL)'},
-  {value: 'PERK', label: 'Perks (PERK)'},
-  {value: 'NPC_', label: 'NPCs (NPC_)'},
-  {value: 'OTFT', label: 'Outfits (OTFT)'},
-  {value: 'KYWD', label: 'Keywords (KYWD)'},
-  {value: 'AMMO', label: 'Munições (AMMO)'},
-  {value: 'ALCH', label: 'Poções (ALCH)'},
-  {value: 'BOOK', label: 'Livros (BOOK)'},
-  {value: 'FACT', label: 'Facções (FACT)'},
+const RECORD_CATEGORIES: RecordCategory[] = [
+  'WEAP', 'ARMO', 'AMMO', 'PROJ', 'SPEL', 'ENCH', 'MGEF', 'NPC_',
+  'RACE', 'OTFT', 'ALCH', 'INGR', 'BOOK', 'SCRL', 'MISC', 'SLGM',
+  'COBJ', 'LVLI', 'LVLN', 'LVSP', 'CONT', 'FLST', 'FACT', 'MOVT',
+  'CELL', 'LCTN', 'ECZN', 'KYWD', 'PERK', 'SHOU',
 ];
 
 export function RecordCatalogSidebar({
+  locale,
   records,
   activeTab,
   selectedIds,
@@ -40,6 +35,7 @@ export function RecordCatalogSidebar({
   onBatchSendToBuilder,
   onOpenPasteModal,
 }: RecordCatalogSidebarProps) {
+  const t = getTranslator(locale);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | RecordCategory>('ALL');
   const [pluginFilter, setPluginFilter] = useState<string>('ALL');
@@ -49,6 +45,12 @@ export function RecordCatalogSidebar({
     for (const r of records) set.add(r.sourcePlugin);
     return Array.from(set).sort();
   }, [records]);
+
+  const availableCategories = useMemo(() => {
+    const present = new Set<RecordCategory>();
+    for (const r of records) present.add(r.recordType);
+    return RECORD_CATEGORIES.filter((c) => present.has(c) || c === typeFilter);
+  }, [records, typeFilter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -61,10 +63,11 @@ export function RecordCatalogSidebar({
           r.fullName.toLowerCase().includes(q) ||
           r.editorId.toLowerCase().includes(q) ||
           r.localFormIdHex.toLowerCase().includes(q) ||
-          r.sourcePlugin.toLowerCase().includes(q)
+          r.sourcePlugin.toLowerCase().includes(q) ||
+          r.loadedFromPlugin.toLowerCase().includes(q)
         );
       })
-      .slice(0, 150);
+      .slice(0, 180);
   }, [records, search, typeFilter, pluginFilter]);
 
   const selectedRecords = useMemo(
@@ -73,13 +76,14 @@ export function RecordCatalogSidebar({
   );
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const canSendSingle = activeTab === 'onlypatch' || activeTab === 'spid' || activeTab === 'kid';
 
   return (
     <aside className="flex h-full w-full flex-col border-b border-[#252A34] bg-[#12151A] lg:w-[320px] lg:shrink-0 lg:border-r lg:border-b-0">
       <div className="border-b border-[#252A34] p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-sm font-semibold tracking-wide text-[#E6E3DC]">
-            Catálogo de Registros
+            {t.sidebar.title}
           </h2>
           <button
             type="button"
@@ -87,12 +91,12 @@ export function RecordCatalogSidebar({
             className="inline-flex items-center gap-1.5 rounded border border-[#C9A86A]/30 bg-[#1A1E25] px-2.5 py-1 text-xs font-medium text-[#DFBE7F] transition-colors hover:border-[#C9A86A]/60 hover:bg-[#222730] whitespace-nowrap shrink-0"
           >
             <ClipboardPaste className="h-3.5 w-3.5" />
-            Colar IDs
+            {t.sidebar.pasteIds}
           </button>
         </div>
 
         <p className="mt-1 text-xs text-[#9CA3AF] tabular-nums">
-          {records.length.toLocaleString('pt-BR')} registros disponíveis
+          {records.length.toLocaleString()} {t.sidebar.recordsAvailable}
         </p>
 
         <div className="relative mt-3">
@@ -101,7 +105,7 @@ export function RecordCatalogSidebar({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar nome, EditorID ou FormID..."
+            placeholder={t.sidebar.searchPlaceholder}
             className="w-full rounded border border-[#2A303B] bg-[#0D0F12] py-1.5 pr-3 pl-8 text-xs text-[#E6E3DC] placeholder-[#6B7280] focus:border-[#C9A86A] focus:outline-none"
           />
         </div>
@@ -110,12 +114,13 @@ export function RecordCatalogSidebar({
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'ALL' | RecordCategory)}
-            aria-label="Filtrar por tipo de registro"
+            aria-label={t.sidebar.allTypes}
             className="w-full rounded border border-[#2A303B] bg-[#0D0F12] px-2 py-1.5 text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
           >
-            {CATEGORY_FILTERS.map((cat) => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
+            <option value="ALL">{t.sidebar.allTypes}</option>
+            {availableCategories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
               </option>
             ))}
           </select>
@@ -123,10 +128,10 @@ export function RecordCatalogSidebar({
           <select
             value={pluginFilter}
             onChange={(e) => setPluginFilter(e.target.value)}
-            aria-label="Filtrar por plugin"
+            aria-label={t.sidebar.allPlugins}
             className="w-full rounded border border-[#2A303B] bg-[#0D0F12] px-2 py-1.5 text-xs text-[#E6E3DC] focus:border-[#C9A86A] focus:outline-none"
           >
-            <option value="ALL">Todos Plugins</option>
+            <option value="ALL">{t.sidebar.allPlugins}</option>
             {plugins.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -140,60 +145,58 @@ export function RecordCatalogSidebar({
         <div className="border-b border-[#C9A86A]/30 bg-[#1B1812] px-4 py-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#DFBE7F] tabular-nums">
-              {selectedRecords.length} selecionado{selectedRecords.length > 1 ? 's' : ''}
+              {selectedRecords.length} {t.sidebar.selectedCount}
             </span>
             <button
               type="button"
               onClick={onClearSelection}
               className="text-[#9CA3AF] underline-offset-2 hover:text-[#E6E3DC] hover:underline whitespace-nowrap shrink-0"
             >
-              Limpar
+              {t.sidebar.clear}
             </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button
               type="button"
+              onClick={() => onBatchSendToBuilder(selectedRecords, 'onlypatch')}
+              className="rounded border border-[#C9A86A]/40 bg-[#262117] px-2.5 py-1 text-xs font-medium text-[#DFBE7F] hover:bg-[#322B1D] whitespace-nowrap shrink-0"
+            >
+              {t.sidebar.batchOnlyPatch}
+            </button>
+            <button
+              type="button"
               onClick={() => onBatchSendToBuilder(selectedRecords, 'spid')}
               className="rounded border border-[#C9A86A]/40 bg-[#262117] px-2.5 py-1 text-xs font-medium text-[#DFBE7F] hover:bg-[#322B1D] whitespace-nowrap shrink-0"
             >
-              Lote SPID
+              {t.sidebar.batchSpid}
             </button>
             <button
               type="button"
               onClick={() => onBatchSendToBuilder(selectedRecords, 'kid')}
               className="rounded border border-[#C9A86A]/40 bg-[#262117] px-2.5 py-1 text-xs font-medium text-[#DFBE7F] hover:bg-[#322B1D] whitespace-nowrap shrink-0"
             >
-              Lote KID
-            </button>
-            <button
-              type="button"
-              onClick={() => onBatchSendToBuilder(selectedRecords, 'onlypatch')}
-              className="rounded border border-[#C9A86A]/40 bg-[#262117] px-2.5 py-1 text-xs font-medium text-[#DFBE7F] hover:bg-[#322B1D] whitespace-nowrap shrink-0"
-            >
-              Lote OnlyPatch
+              {t.sidebar.batchKid}
             </button>
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between border-b border-[#1E232C] px-4 py-1.5 text-[11px] text-[#8E95A2]">
-        <span className="tabular-nums">Exibindo {filtered.length}</span>
+        <span className="tabular-nums">{t.sidebar.showingCount} {filtered.length}</span>
         {filtered.length > 0 && (
           <button
             type="button"
             onClick={() => onSelectVisible(filtered.map((r) => r.id))}
             className="hover:text-[#DFBE7F] whitespace-nowrap shrink-0"
           >
-            Selecionar visíveis
+            {t.sidebar.selectVisible}
           </button>
         )}
       </div>
 
       <div className="flex-1 divide-y divide-[#1C2028] overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#8E95A2]">
-            Nenhum registro encontrado para os filtros aplicados.
-          </div>
+          <div className="p-6 text-center text-xs text-[#8E95A2]">{t.sidebar.noResults}</div>
         ) : (
           filtered.map((record) => {
             const isChecked = selectedSet.has(record.id);
@@ -207,7 +210,7 @@ export function RecordCatalogSidebar({
                 <button
                   type="button"
                   onClick={() => onToggleSelect(record.id)}
-                  aria-label={`Selecionar ${record.fullName}`}
+                  aria-label={record.fullName}
                   className="shrink-0 text-[#6B7280] hover:text-[#C9A86A]"
                 >
                   {isChecked ? (
@@ -228,13 +231,18 @@ export function RecordCatalogSidebar({
                     <span aria-hidden="true">·</span>
                     <span className="truncate">{record.sourcePlugin}</span>
                   </div>
+                  {record.isOverride && record.loadedFromPlugin !== record.sourcePlugin && (
+                    <div className="truncate text-[10px] text-[#8C7346]">
+                      {t.sidebar.overrideLabel} {record.loadedFromPlugin}
+                    </div>
+                  )}
                 </div>
 
-                {activeTab !== 'loadorder' && (
+                {canSendSingle && (
                   <button
                     type="button"
                     onClick={() => onSendSingleToBuilder(record)}
-                    title="Aplicar ao construtor ativo"
+                    title={t.sidebar.applyToBuilder}
                     className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#2C3340] bg-[#161A20] text-[#C9A86A] transition-colors hover:border-[#C9A86A]/60 hover:bg-[#232833]"
                   >
                     <Plus className="h-3.5 w-3.5" />
