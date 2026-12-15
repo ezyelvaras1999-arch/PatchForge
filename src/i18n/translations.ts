@@ -149,7 +149,6 @@ export interface AppStrings {
     spid: string;
     kid: string;
     logs: string;
-    exportCta: string;
   };
   common: {
     active: string;
@@ -168,26 +167,34 @@ export interface AppStrings {
     none: string;
     all: string;
     enableRule: string;
-  };
-  presets: {
-    presetIronWeapons: {title: string; desc: string};
-    presetArmorSteel: {title: string; desc: string};
-    presetCheaperFlames: {title: string; desc: string};
-    presetLydiaEssential: {title: string; desc: string};
-    presetFasterHorses: {title: string; desc: string};
-    presetHealingPotions: {title: string; desc: string};
+    openFolder: string;
   };
   loadorder: {
     title: string;
     subtitleDesktop: string;
     subtitleBrowser: string;
-    detectedTitle: string;
+    gameCardTitle: string;
+    gameCardDesc: string;
+    browseGameFolder: string;
+    detectedGamesLabel: string;
+    tesvMissing: string;
+    tesvVersionLabel: string;
+    tesvLeOk: string;
+    tesvVersionWarn: string;
+    skseLoaderLabel: string;
+    baseEsmsLabel: string;
+    bsaCountLabel: string;
+    sksePluginsDirCount: string;
+    managerCardTitle: string;
+    managerCardDesc: string;
+    browseManagerFolder: string;
+    detectedManagersLabel: string;
     noDetected: string;
-    browseFolder: string;
-    rescanEnv: string;
+    profileLabel: string;
+    overwriteBadge: string;
+    scanNow: string;
     indexPlugins: string;
     indexingLabel: string;
-    profileLabel: string;
     skseDllStatusTitle: string;
     conflictSkyPatcherTitle: string;
     conflictSkyPatcherBody: string;
@@ -196,20 +203,21 @@ export interface AppStrings {
     browserConnect: string;
     browserSelectFolder: string;
     browserLoadEsp: string;
-    browserDemo: string;
     browserDropHint: string;
+    downloadSourceZipBtn: string;
     managerLabel: string;
     directWriteActive: string;
-    zipExportMode: string;
+    zipFallbackMode: string;
     metricPlugins: string;
     metricMods: string;
     metricRecords: string;
     metricInis: string;
     metricLimitLe: string;
-    tabPlugins: string;
     tabMods: string;
+    tabPlugins: string;
     tabInis: string;
     filterPlaceholder: string;
+    onlyActiveMods: string;
     colOrder: string;
     colState: string;
     colPlugin: string;
@@ -224,6 +232,7 @@ export interface AppStrings {
     noInisEmpty: string;
     inspectIni: string;
     closeIni: string;
+    openInEditor: string;
     iniContentOf: string;
     linesCount: string;
     localizedBadge: string;
@@ -233,6 +242,8 @@ export interface AppStrings {
     title: string;
     pasteIds: string;
     recordsAvailable: string;
+    noRecordsHint: string;
+    goToScanner: string;
     searchPlaceholder: string;
     allTypes: string;
     allPlugins: string;
@@ -244,18 +255,23 @@ export interface AppStrings {
     showingCount: string;
     selectVisible: string;
     noResults: string;
-    applyToBuilder: string;
+    insertIntoCurrent: string;
+    createNewRule: string;
     overrideLabel: string;
   };
   onlypatch: {
     title: string;
     subtitle: string;
     newRule: string;
-    presetsTitle: string;
+    importIniLabel: string;
+    importIniPlaceholder: string;
     rulesConfigured: string;
     emptyState: string;
     createFirst: string;
     editorTitle: string;
+    stepTarget: string;
+    stepFilters: string;
+    stepActions: string;
     folderLabel: string;
     phaseDuringLoad: string;
     phaseAfterLoad: string;
@@ -283,6 +299,8 @@ export interface AppStrings {
     title: string;
     subtitle: string;
     newRule: string;
+    importIniLabel: string;
+    importIniPlaceholder: string;
     rulesConfigured: string;
     emptyState: string;
     createFirst: string;
@@ -318,6 +336,8 @@ export interface AppStrings {
     title: string;
     subtitle: string;
     newRule: string;
+    importIniLabel: string;
+    importIniPlaceholder: string;
     rulesConfigured: string;
     emptyState: string;
     createFirst: string;
@@ -360,14 +380,22 @@ export interface AppStrings {
     noOpWarning: string;
     moreMatches: string;
   };
-  preview: {
+  diskBar: {
     title: string;
-    filesLabel: string;
-    errorsLabel: string;
-    warningsLabel: string;
-    emptyState: string;
-    rulesLabel: string;
-    noBomNote: string;
+    destLabel: string;
+    destMo2Mod: string;
+    destMo2Overwrite: string;
+    destData: string;
+    modFolderNameLabel: string;
+    includeMetaIni: string;
+    activateInMo2: string;
+    saveToDiskBtn: string;
+    saveToBrowserFolderBtn: string;
+    downloadIniFilesBtn: string;
+    savingText: string;
+    savedSuccess: string;
+    noActiveForTool: string;
+    utf8Reminder: string;
   };
   pasteModal: {
     title: string;
@@ -379,36 +407,18 @@ export interface AppStrings {
     emptyPreview: string;
     applyBtn: string;
   };
-  exportModal: {
-    title: string;
-    packName: string;
-    version: string;
-    targetManager: string;
-    author: string;
-    includeMetaIni: string;
-    activateInMo2: string;
-    packageStructure: string;
-    noActiveRules: string;
-    linesCount: string;
-    noBomReminder: string;
-    downloadPs1: string;
-    downloadSourceZip: string;
-    applyDesktopDisk: string;
-    applyBrowserFolder: string;
-    downloadZip: string;
-    writingDisk: string;
-    desktopSuccess: string;
-  };
   toasts: {
     envScanned: string;
     pluginsIndexed: string;
     browserImported: string;
-    sampleRestored: string;
     addedSpidBatch: string;
     addedKidBatch: string;
     addedOnlyPatchBatch: string;
+    insertedIntoRule: string;
+    importedIniRules: string;
     pastedApplied: string;
     iniSaved: string;
+    diskSaved: string;
     noBrowserWriteSupport: string;
     folderConnected: string;
     directAccessBlocked: string;
@@ -418,12 +428,11 @@ export interface AppStrings {
 export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
   en: {
     nav: {
-      loadorder: 'Load Order & Env',
+      loadorder: '1. Environment & Mods',
       onlypatch: 'OnlyPatch',
       spid: 'SPID',
       kid: 'KID',
       logs: 'SKSE Logs & INI',
-      exportCta: 'Export Package',
     },
     common: {
       active: 'Active',
@@ -442,161 +451,160 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       none: 'None',
       all: 'All',
       enableRule: 'Enable rule',
-    },
-    presets: {
-      presetIronWeapons: {
-        title: 'Buff Iron Weapons (+33%)',
-        desc: 'Multiplies attackDamageMult=1.33 on WeapMaterialIron without editing plugins.',
-      },
-      presetArmorSteel: {
-        title: 'Steel Cuirasses (+10% AR)',
-        desc: 'Increases damageResistMultiply=1.1 on ArmorMaterialSteel slot 2 (chest).',
-      },
-      presetCheaperFlames: {
-        title: 'Flames Spell (10 Base Cost)',
-        desc: 'Sets baseCost=10 with setFlags=costoverride so Skyrim LE respects custom cost.',
-      },
-      presetLydiaEssential: {
-        title: 'Make Lydia Essential',
-        desc: 'Marks Skyrim.esm|A2C8E with setEssential=true in npc\\.',
-      },
-      presetFasterHorses: {
-        title: 'Faster Horses (585)',
-        desc: 'Sets runForward=585 on Horse_Default_MT in movementType\\.',
-      },
-      presetHealingPotions: {
-        title: 'Stronger Healing Potions (+50%)',
-        desc: 'Scales Restore Health magnitude by 1.5x via mgefsToChange in ingestible\\.',
-      },
+      openFolder: 'Open Folder',
     },
     loadorder: {
-      title: 'Load Order, Mod Manager & TES4 Indexer',
+      title: 'Skyrim LE Environment & Real Mod List Scanner',
       subtitleDesktop:
-        'Connect directly to Mod Organizer 2, Vortex or Skyrim LE Data to parse real .esp/.esm, .bsa and .STRINGS files.',
+        'Select your Original Skyrim LE Folder (TESV.exe + Data) and your Mod Manager (MO2 / Vortex) to inspect real mods, overwrite/, plugins and existing INIs.',
       subtitleBrowser:
-        'Import your MO2, Vortex or Skyrim LE Data folder to extract real FormIDs from .esp/.esm/.bsa and inspect existing patches.',
-      detectedTitle: 'Detected Local Installations',
-      noDetected: 'No MO2 or Skyrim LE folder auto-detected — browse manually.',
-      browseFolder: 'Browse MO2 / Vortex / Data Folder',
-      rescanEnv: 'Rescan Environment',
+        'Web Preview: select your local MO2, Vortex or Skyrim Data folder to parse real .esp/.esm/.bsa and existing INIs.',
+      gameCardTitle: 'A. Original Game Folder (TESV.exe + Data)',
+      gameCardDesc: 'Reads TESV.exe version (1.9.32.x LE), SKSE loader, base ESMs and BSA archives.',
+      browseGameFolder: 'Browse Skyrim LE Folder',
+      detectedGamesLabel: 'Detected Game Installs',
+      tesvMissing: 'TESV.exe not found in selected game path',
+      tesvVersionLabel: 'TESV.exe',
+      tesvLeOk: 'Skyrim LE 1.9.32 verified',
+      tesvVersionWarn: 'Non-LE executable version detected',
+      skseLoaderLabel: 'SKSE Loader & Runtime',
+      baseEsmsLabel: 'Base ESMs',
+      bsaCountLabel: 'BSA Archives',
+      sksePluginsDirCount: 'Data/SKSE/Plugins DLLs',
+      managerCardTitle: 'B. Mod Manager & Mod List (MO2 / Vortex)',
+      managerCardDesc: 'Reads modlist.txt, active profile, overwrite/ folder, loadorder.txt and mod INIs.',
+      browseManagerFolder: 'Browse MO2 / Vortex Folder',
+      detectedManagersLabel: 'Detected Mod Managers',
+      noDetected: 'No folder auto-detected — choose manually above.',
+      profileLabel: 'MO2 Profile',
+      overwriteBadge: 'Overwrite scanned',
+      scanNow: 'Scan Folders Now',
       indexPlugins: 'Index TES4 + BSA + STRINGS',
       indexingLabel: 'Indexing TES4 / BSA',
-      profileLabel: 'MO2 Profile',
-      skseDllStatusTitle: 'SKSE LE Plugins & Environment Check',
+      skseDllStatusTitle: 'Detected SKSE LE Framework DLLs',
       conflictSkyPatcherTitle: 'WARNING: SkyPatcher LE DLL Conflict Detected',
       conflictSkyPatcherBody:
-        'Both OnlyPatch.dll and a SkyPatcher DLL were detected in Data/SKSE/Plugins. Per the OnlyPatch Creator\'s Guide, disable SkyPatcher LE — OnlyPatch supersedes it.',
+        'Both OnlyPatch.dll and a SkyPatcher DLL exist in SKSE/Plugins. Disable SkyPatcher LE — OnlyPatch supersedes it.',
       hazardTitle: 'SkyPatcher Folder Backup INI Hazard',
       hazardBody:
-        'OnlyPatch reads ANY file whose filename contains ".ini" inside SkyPatcher\\ (including .ini.bak). Move backup files out of SkyPatcher\\:',
+        'OnlyPatch reads ANY file containing ".ini" inside SkyPatcher\\ (even .ini.bak). Move backups out:',
       browserConnect: 'Connect Folder (Read/Write)',
       browserSelectFolder: 'Select Folder (MO2/Vortex)',
       browserLoadEsp: 'Load .ESP / .ESM / .BSA',
-      browserDemo: 'Load LE Sample',
-      browserDropHint:
-        'Drag .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt or *.ini files here.',
+      browserDropHint: 'Drop .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt or *.ini files here.',
+      downloadSourceZipBtn: 'Download GitHub Source (.zip to build .exe)',
       managerLabel: 'Manager',
       directWriteActive: 'Direct write active',
-      zipExportMode: 'ZIP / Folder export',
-      metricPlugins: 'Plugins in Order',
-      metricMods: 'Detected Mods',
+      zipFallbackMode: 'Folder / ZIP fallback',
+      metricPlugins: 'Active Plugins',
+      metricMods: 'Mod List Entries',
       metricRecords: 'Indexed Records',
-      metricInis: 'Existing INIs',
+      metricInis: 'Real Patch INIs',
       metricLimitLe: 'LE 255 Plugin Cap',
-      tabPlugins: 'Plugins',
       tabMods: 'Mod List',
-      tabInis: 'Existing Patches',
-      filterPlaceholder: 'Filter list...',
-      colOrder: 'Order',
+      tabPlugins: 'Plugins (Load Order)',
+      tabInis: 'Real Mod INIs',
+      filterPlaceholder: 'Filter by name, mod or path...',
+      onlyActiveMods: 'Active mods only',
+      colOrder: 'Index',
       colState: 'State',
       colPlugin: 'Plugin File',
-      colModSource: 'Source / Mod',
+      colModSource: 'Providing Mod',
       colRecords: 'Records',
       colPriority: 'Priority',
       colModName: 'Mod Name',
       colFrameworks: 'Frameworks',
       colPluginsCount: 'Plugins',
-      noPluginsEmpty: 'No plugins loaded yet. Select your MO2/Vortex/Data folder or index active plugins.',
-      noModsEmpty: 'No mods detected yet.',
-      noInisEmpty: 'No _DISTR.ini, _KID.ini or SkyPatcher\\*.ini files found.',
-      inspectIni: 'Inspect INI',
-      closeIni: 'Close Code',
-      iniContentOf: 'Contents of',
+      noPluginsEmpty: 'No plugins scanned yet. Choose your Game + Mod Manager folders and click Scan.',
+      noModsEmpty: 'No mods scanned yet.',
+      noInisEmpty: 'No _DISTR.ini, _KID.ini or SkyPatcher\\*.ini files found in active mods.',
+      inspectIni: 'View Code',
+      closeIni: 'Close',
+      openInEditor: 'Open in Editor',
+      iniContentOf: 'File contents:',
       linesCount: 'rule lines',
       localizedBadge: 'Localized',
-      dataFolderFallback: 'Data Folder',
+      dataFolderFallback: 'Game Data',
     },
     sidebar: {
-      title: 'Record Catalog',
+      title: 'Indexed Game Records',
       pasteIds: 'Paste IDs',
-      recordsAvailable: 'records indexed',
-      searchPlaceholder: 'Search name, EditorID or FormID...',
+      recordsAvailable: 'real records indexed',
+      noRecordsHint: 'No records indexed yet. Scan and index your .esp/.esm/.bsa files in Step 1.',
+      goToScanner: 'Go to Environment & Mods',
+      searchPlaceholder: 'Search name, EditorID, FormID...',
       allTypes: 'All Types',
       allPlugins: 'All Plugins',
       selectedCount: 'selected',
       clear: 'Clear',
-      batchSpid: 'Batch SPID',
-      batchKid: 'Batch KID',
-      batchOnlyPatch: 'Batch OnlyPatch',
+      batchSpid: 'New SPID Rules',
+      batchKid: 'New KID Rule',
+      batchOnlyPatch: 'New OnlyPatch Rule',
       showingCount: 'Showing',
       selectVisible: 'Select visible',
-      noResults: 'No records match the current filters.',
-      applyToBuilder: 'Send to active builder',
-      overrideLabel: 'Override in',
+      noResults: 'No records match your filters.',
+      insertIntoCurrent: 'Add to current rule',
+      createNewRule: 'Create new rule',
+      overrideLabel: 'Winning override:',
     },
     onlypatch: {
       title: 'OnlyPatch Builder (Skyrim LE v1.0.0)',
       subtitle:
-        'Patch weapons, armor, NPCs, spells, races, leveled lists and all 26 runtime folders under Data/SKSE/Plugins/SkyPatcher/.',
-      newRule: 'New OnlyPatch Rule',
-      presetsTitle: 'Quick Skyrim LE Templates',
-      rulesConfigured: 'Configured OnlyPatch Rules',
-      emptyState: 'No OnlyPatch rules created yet.',
-      createFirst: 'Create First OnlyPatch Rule',
-      editorTitle: 'Selected OnlyPatch Rule Editor',
-      folderLabel: 'Target Folder (26 OnlyPatch Execution Phases)',
-      phaseDuringLoad: 'Phase: During plugin load',
-      phaseAfterLoad: 'Phase: After plugins load',
+        'Create or edit real SkyPatcher/<folder>/*.ini patches across all 26 execution phases.',
+      newRule: 'New Rule',
+      importIniLabel: 'Import real INI from mods:',
+      importIniPlaceholder: 'Choose scanned OnlyPatch INI...',
+      rulesConfigured: 'OnlyPatch Rules',
+      emptyState: 'No OnlyPatch rules yet. Click "New Rule" or import an existing INI from your mods.',
+      createFirst: 'Create First Rule',
+      editorTitle: 'Rule Editor',
+      stepTarget: '1. Folder & Target INI File',
+      stepFilters: '2. Record Filters',
+      stepActions: '3. Stat & Property Changes',
+      folderLabel: 'Target Folder (26 OnlyPatch Phases)',
+      phaseDuringLoad: 'During plugin load',
+      phaseAfterLoad: 'After plugins load',
       iniSwitchLabel: 'OnlyPatch.ini switch',
-      targetFileLabel: 'Target INI Filename',
+      targetFileLabel: 'Target .INI Filename',
       conditionalBtn: 'Conditional <Plugin.esp>.ini',
       conditionalHint: 'Only loads if that plugin is active in your load order.',
-      primaryFilterLabel: 'Primary Filter (Folder-Specific)',
-      commentLabel: 'Descriptive Comment (optional)',
-      commentPlaceholder: 'e.g., Rebalance steel sword damage',
+      primaryFilterLabel: 'Primary Filter',
+      commentLabel: 'Comment (optional)',
+      commentPlaceholder: 'Describe what this rule patches',
       targetsLabel: 'Targets (Plugin.esp|FormID or EditorID, comma-separated)',
-      targetsPlaceholder: 'Skyrim.esm|12EB7,Skyrim.esm|13989',
+      targetsPlaceholder: 'Skyrim.esm|12EB7,ModName.esp|805',
       extraFiltersLabel: 'Extra Filters / Restrictions (colon-separated)',
-      extraFiltersPlaceholder: 'e.g., filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
-      operationsTitle: 'Chained Actions (:key=value)',
-      addOperation: 'Add Action',
+      extraFiltersPlaceholder: 'filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
+      operationsTitle: 'Operations (:key=value)',
+      addOperation: 'Add Operation',
       quickFiltersLabel: 'Add Filter:',
-      caseSensitiveTip: 'Aa = case-sensitive key in OnlyPatch LE. Use dots (1.5), never commas.',
+      caseSensitiveTip: 'Aa = case-sensitive key. Always use dots (1.5) for decimals.',
       opKeyPlaceholder: 'key (e.g. attackDamage)',
       opValPlaceholder: 'value',
-      generatedLinePath: 'Generated line in',
-      noOpsYet: 'No actions',
+      generatedLinePath: 'Output line in',
+      noOpsYet: 'No operations',
     },
     spid: {
       title: 'SPID Builder (v7.2.0-LE)',
-      subtitle:
-        'Distribute spells, perks, items, shouts and outfits to NPCs at runtime via Data/*_DISTR.ini without touching ESPs.',
-      newRule: 'New SPID Rule',
-      rulesConfigured: 'Configured SPID Rules',
-      emptyState: 'No SPID rules created yet.',
-      createFirst: 'Create First SPID Rule',
-      editorTitle: 'Selected SPID Rule Editor',
-      toggleHelp: 'SPID LE Syntax Guide',
-      hideHelp: 'Hide syntax guide',
+      subtitle: 'Distribute spells, perks, items, shouts and outfits to NPCs via Data/*_DISTR.ini.',
+      newRule: 'New Rule',
+      importIniLabel: 'Import real INI from mods:',
+      importIniPlaceholder: 'Choose scanned SPID INI...',
+      rulesConfigured: 'SPID Rules',
+      emptyState: 'No SPID rules yet. Click "New Rule" or import an existing *_DISTR.ini from your mods.',
+      createFirst: 'Create First Rule',
+      editorTitle: 'Rule Editor',
+      toggleHelp: 'SPID LE Syntax',
+      hideHelp: 'Hide syntax',
       helpText:
-        'LE Syntax: FormType = FormID~Plugin.esp | StringFilters | FormFilters | LevelFilters | Traits | Count | Chance. Prefix "-" excludes, "*" is wildcard. MergeMapper "$" is NOT supported on LE.',
+        'LE Syntax: FormType = FormID~Plugin.esp | StringFilters | FormFilters | LevelFilters | Traits | Count | Chance. "-" excludes, "*" wildcard. MergeMapper "$" NOT supported on LE.',
       targetFileLabel: 'Target File (_DISTR.ini)',
-      commentLabel: 'Descriptive Comment (optional)',
-      commentPlaceholder: 'e.g., Give healing potions to bandits',
+      commentLabel: 'Comment (optional)',
+      commentPlaceholder: 'Describe this distribution rule',
       formTypeLabel: 'FormType',
-      formIdLabel: 'Source FormID~Plugin or EditorID',
-      stringFiltersLabel: 'StringFilters (NPC Name or EditorID)',
-      formFiltersLabel: 'FormFilters (Factions, Races, Keywords)',
+      formIdLabel: 'FormID~Plugin or EditorID to distribute',
+      stringFiltersLabel: 'StringFilters (NPC Name / EditorID)',
+      formFiltersLabel: 'FormFilters (Factions / Races / Keywords)',
       levelFiltersLabel: 'LevelFilters (Level / Skill)',
       countLabel: 'Count',
       chanceLabel: 'Chance (%)',
@@ -611,67 +619,76 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       ageAny: 'Age: Any',
       ageNotChild: '-Child (Exclude Children)',
       ageChild: 'Child (Children Only)',
-      generatedLine: 'Generated line in Data/*_DISTR.ini',
+      generatedLine: 'Output line in Data/*_DISTR.ini',
       filtersPrefix: 'Filters',
     },
     kid: {
       title: 'KID Builder (v5.0.1-LE)',
       subtitle:
-        'Distribute existing or dynamic keywords to items, spells and locations via Data/KeywordItemDistributor/*_KID.ini.',
-      newRule: 'New KID Rule',
-      rulesConfigured: 'Configured KID Rules',
-      emptyState: 'No KID rules created yet.',
-      createFirst: 'Create First KID Rule',
-      editorTitle: 'Selected KID Rule Editor',
+        'Assign keywords to weapons, armor, spells and locations via Data/KeywordItemDistributor/*_KID.ini.',
+      newRule: 'New Rule',
+      importIniLabel: 'Import real INI from mods:',
+      importIniPlaceholder: 'Choose scanned KID INI...',
+      rulesConfigured: 'KID Rules',
+      emptyState: 'No KID rules yet. Click "New Rule" or import an existing *_KID.ini from your mods.',
+      createFirst: 'Create First Rule',
+      editorTitle: 'Rule Editor',
       targetFileLabel: 'Target File (_KID.ini)',
-      commentLabel: 'Descriptive Comment (optional)',
-      commentPlaceholder: 'e.g., Tag modded swords with WeapMaterialSteel',
+      commentLabel: 'Comment (optional)',
+      commentPlaceholder: 'Describe what this keyword rule tags',
       keywordLabel: 'Keyword (FormID~Plugin or dynamic EditorID)',
       targetTypeLabel: 'Target Type',
-      targetsLabel: 'Targets (FormID~Plugin, EditorID, .nif path, or Plugin.esp)',
-      insertWholePlugin: '+ Insert Whole Plugin',
+      targetsLabel: 'Targets (FormID~Plugin, EditorID, .nif, or Plugin.esp)',
+      insertWholePlugin: '+ Insert Plugin',
       traitsLabel: 'Traits (optional)',
       chanceLabel: 'Chance (%) (optional, default 100)',
-      generatedLine: 'Generated line in Data/KeywordItemDistributor/*_KID.ini',
+      generatedLine: 'Output line in Data/KeywordItemDistributor/*_KID.ini',
       allOfType: 'All records of this type',
       targetsPrefix: 'Targets',
     },
     logs: {
       title: 'SKSE Logs Diagnostics & OnlyPatch.ini',
       subtitle:
-        'Inspect real SKSE logs from Documents\\My Games\\Skyrim\\SKSE to spot folder halts, invalid FormIDs, 0-match filters and toggle OnlyPatch.ini sections.',
+        'Inspect real SKSE logs from Documents\\My Games\\Skyrim\\SKSE and toggle OnlyPatch.ini switches.',
       logsFolderLabel: 'SKSE Logs Folder',
       pickLogsFolder: 'Choose SKSE Logs Folder',
       refreshLogs: 'Reload Logs',
-      noLogsFound: 'No SKSE logs found in this folder yet.',
+      noLogsFound: 'No SKSE logs found in this folder.',
       errorsFound: 'Errors',
       warningsFound: 'Warnings',
       changesApplied: 'Changes Applied',
-      highlightsTitle: 'Detected Issues & Key Events',
-      rawLogTitle: 'Raw Log Excerpt',
-      onlyPatchIniTitle: 'OnlyPatch.ini Live Switches',
-      onlyPatchIniMissing:
-        'OnlyPatch.ini was not detected in the scanned MO2/Vortex/Data environment.',
+      highlightsTitle: 'Detected Issues & Events',
+      rawLogTitle: 'Raw Log Tail',
+      onlyPatchIniTitle: 'OnlyPatch.ini Switches',
+      onlyPatchIniMissing: 'OnlyPatch.ini was not found in the scanned environment.',
       saveOnlyPatchIni: 'Save OnlyPatch.ini',
-      savedOnlyPatchIni: 'OnlyPatch.ini saved without BOM.',
+      savedOnlyPatchIni: 'OnlyPatch.ini saved.',
     },
     simulator: {
-      title: 'Live Load-Order Match Preview',
-      matchedOf: 'matches out of',
-      noRecordsLoaded: 'Index plugins first to simulate live matches against your real load order.',
+      title: 'Matched Real Game Records',
+      matchedOf: 'matched out of',
+      noRecordsLoaded: 'Index your plugins in Step 1 to see which real game records match this rule.',
       unfilteredWarning:
-        'Unfiltered rule: this folder applies to ALL records of this category in your load order (except Player).',
-      noOpWarning: 'This folder does nothing without a filter — specify targets or filters.',
+        'Unfiltered rule: applies to ALL records of this type in your load order (except player).',
+      noOpWarning: 'This folder requires a filter — specify targets or filters.',
       moreMatches: 'more matched records...',
     },
-    preview: {
-      title: 'Generated INI Preview',
-      filesLabel: 'files',
-      errorsLabel: 'errors',
-      warningsLabel: 'warnings',
-      emptyState: 'Enable at least one SPID, KID or OnlyPatch rule to inspect the generated INI files.',
-      rulesLabel: 'rules',
-      noBomNote: 'Saved as UTF-8 without BOM + CRLF.',
+    diskBar: {
+      title: 'Save Patch Files to Disk (UTF-8 without BOM + CRLF)',
+      destLabel: 'Destination',
+      destMo2Mod: 'MO2 Mod Folder',
+      destMo2Overwrite: 'MO2 Overwrite',
+      destData: 'Skyrim Data / Vortex',
+      modFolderNameLabel: 'Mod Folder Name',
+      includeMetaIni: 'Write MO2 meta.ini',
+      activateInMo2: 'Activate in modlist.txt',
+      saveToDiskBtn: 'Save Files to Disk',
+      saveToBrowserFolderBtn: 'Write to Connected Folder',
+      downloadIniFilesBtn: 'Download .ZIP',
+      savingText: 'Writing INI files...',
+      savedSuccess: 'Saved to',
+      noActiveForTool: 'Create and enable at least one rule above to write INI files.',
+      utf8Reminder: 'Strict UTF-8 without BOM + CRLF.',
     },
     pasteModal: {
       title: 'Paste FormIDs, EditorIDs or xEdit Lines',
@@ -679,58 +696,36 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       targetBuilder: 'Send to Builder',
       inputLabel: 'Paste one or more identifiers (newline or comma separated)',
       placeholder:
-        'Accepted examples:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMyMod.esp|805\n00012E49',
-      normalizedPreview: 'Normalized Preview',
+        'Examples:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMyMod.esp|805\n00012E49',
+      normalizedPreview: 'Normalized Output',
       emptyPreview: 'Nothing pasted yet.',
       applyBtn: 'Apply to Builder',
-    },
-    exportModal: {
-      title: 'Export & Apply Patch Package',
-      packName: 'Mod / Package Name',
-      version: 'Version',
-      targetManager: 'Target Mod Manager',
-      author: 'Author',
-      includeMetaIni: 'Include meta.ini for MO2 registration',
-      activateInMo2: 'Activate mod in MO2 modlist.txt automatically',
-      packageStructure: 'Package Structure',
-      noActiveRules: 'No active rules to export. Create or enable at least one rule.',
-      linesCount: 'rules',
-      noBomReminder:
-        'All INI files are written in UTF-8 without BOM (CRLF). OnlyPatch.dll and OnlyPatch.ini are never bundled inside your patch mod.',
-      downloadPs1: '.PS1 Script',
-      downloadSourceZip: 'GitHub Source (.ZIP for .EXE)',
-      applyDesktopDisk: 'Write Directly to MO2 / Vortex / Data',
-      applyBrowserFolder: 'Apply to Local Folder',
-      downloadZip: 'Download .ZIP',
-      writingDisk: 'Writing patch files to disk...',
-      desktopSuccess: 'Written successfully to',
     },
     toasts: {
       envScanned: 'Environment scanned',
       pluginsIndexed: 'Indexing complete',
       browserImported: 'Import complete',
-      sampleRestored: 'Skyrim LE sample data restored.',
-      addedSpidBatch: 'SPID rules added.',
-      addedKidBatch: 'KID rule created with selected records.',
-      addedOnlyPatchBatch: 'OnlyPatch rule created with selected records.',
+      addedSpidBatch: 'SPID rules created.',
+      addedKidBatch: 'KID rule created.',
+      addedOnlyPatchBatch: 'OnlyPatch rule created.',
+      insertedIntoRule: 'Target added to active rule.',
+      importedIniRules: 'rule(s) imported into editor.',
       pastedApplied: 'identifier(s) applied.',
       iniSaved: 'OnlyPatch.ini saved.',
-      noBrowserWriteSupport:
-        'Direct folder writing is unsupported here. Use "Select Folder" and export .ZIP.',
-      folderConnected: 'Folder connected for direct writing.',
-      directAccessBlocked:
-        'Direct access blocked in this browser context. Use "Select Folder" and export .ZIP.',
+      diskSaved: 'Patch INI files written to disk.',
+      noBrowserWriteSupport: 'Direct folder write unsupported in this browser. Connect a folder in Step 1.',
+      folderConnected: 'Folder connected.',
+      directAccessBlocked: 'Direct folder access blocked here.',
     },
   },
 
   'pt-BR': {
     nav: {
-      loadorder: 'Ordem de Carga',
+      loadorder: '1. Ambiente & Mods',
       onlypatch: 'OnlyPatch',
       spid: 'SPID',
       kid: 'KID',
       logs: 'Logs SKSE & INI',
-      exportCta: 'Exportar Pacote',
     },
     common: {
       active: 'Ativo',
@@ -749,136 +744,134 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       none: 'Nenhum',
       all: 'Todos',
       enableRule: 'Ativar regra',
-    },
-    presets: {
-      presetIronWeapons: {
-        title: 'Fortalecer Armas de Ferro (+33%)',
-        desc: 'Multiplica attackDamageMult=1.33 em WeapMaterialIron sem editar ESPs.',
-      },
-      presetArmorSteel: {
-        title: 'Couraças de Aço (+10% Armadura)',
-        desc: 'Aumenta damageResistMultiply=1.1 em ArmorMaterialSteel no slot 2 (peitoral).',
-      },
-      presetCheaperFlames: {
-        title: 'Chamas com Custo Base 10',
-        desc: 'Define baseCost=10 junto de setFlags=costoverride exigido pelo Skyrim LE.',
-      },
-      presetLydiaEssential: {
-        title: 'Tornar Lydia Essencial',
-        desc: 'Marca Skyrim.esm|A2C8E com setEssential=true na pasta npc\\.',
-      },
-      presetFasterHorses: {
-        title: 'Cavalos Mais Rápidos (585)',
-        desc: 'Define runForward=585 em Horse_Default_MT na pasta movementType\\.',
-      },
-      presetHealingPotions: {
-        title: 'Poções de Cura +50%',
-        desc: 'Multiplica a magnitude de Restore Health por 1.5 via mgefsToChange.',
-      },
+      openFolder: 'Abrir Pasta',
     },
     loadorder: {
-      title: 'Ordem de Carga, Gerenciador & Indexador TES4',
+      title: 'Leitor de Ambiente Skyrim LE & Lista de Mods Real',
       subtitleDesktop:
-        'Conecte diretamente às pastas reais do Mod Organizer 2, Vortex ou Skyrim LE Data para ler .esp/.esm, .bsa e .STRINGS.',
+        'Selecione a Pasta Original do Jogo (TESV.exe + Data) e o Gerenciador de Mods (MO2 / Vortex) para ler seus mods reais, overwrite/, plugins e arquivos INI existentes.',
       subtitleBrowser:
-        'Importe sua pasta do MO2, Vortex ou Skyrim LE Data para extrair FormIDs reais de .esp/.esm/.bsa e mapear patches.',
-      detectedTitle: 'Instalações Locais Detectadas',
-      noDetected: 'Nenhuma pasta MO2 ou Skyrim LE detectada automaticamente — selecione manualmente.',
-      browseFolder: 'Escolher Pasta MO2 / Vortex / Data',
-      rescanEnv: 'Reescanear Ambiente',
+        'Prévia Web: conecte sua pasta local do MO2, Vortex ou Skyrim Data para ler .esp/.esm/.bsa e INIs reais.',
+      gameCardTitle: 'A. Pasta Original do Jogo (TESV.exe + Data)',
+      gameCardDesc: 'Verifica versão do TESV.exe (1.9.32.x LE), SKSE loader, ESMs base e arquivos BSA.',
+      browseGameFolder: 'Selecionar Pasta do Skyrim LE',
+      detectedGamesLabel: 'Instalações do Jogo Detectadas',
+      tesvMissing: 'TESV.exe não encontrado na pasta selecionada',
+      tesvVersionLabel: 'TESV.exe',
+      tesvLeOk: 'Skyrim LE 1.9.32 confirmado',
+      tesvVersionWarn: 'Versão diferente do Skyrim LE 1.9.32',
+      skseLoaderLabel: 'SKSE Loader & Runtime',
+      baseEsmsLabel: 'ESMs Base',
+      bsaCountLabel: 'Arquivos BSA',
+      sksePluginsDirCount: 'DLLs em Data/SKSE/Plugins',
+      managerCardTitle: 'B. Gerenciador & Lista de Mods (MO2 / Vortex)',
+      managerCardDesc: 'Lê modlist.txt, perfil ativo, pasta overwrite/, loadorder.txt e INIs dos mods.',
+      browseManagerFolder: 'Selecionar Pasta MO2 / Vortex',
+      detectedManagersLabel: 'Gerenciadores Detectados',
+      noDetected: 'Nenhuma pasta detectada automaticamente — selecione acima.',
+      profileLabel: 'Perfil MO2',
+      overwriteBadge: 'Overwrite escaneada',
+      scanNow: 'Escanear Pastas Agora',
       indexPlugins: 'Indexar TES4 + BSA + STRINGS',
       indexingLabel: 'Indexando TES4 / BSA',
-      profileLabel: 'Perfil MO2',
-      skseDllStatusTitle: 'Verificação de DLLs SKSE (LE)',
+      skseDllStatusTitle: 'DLLs dos Frameworks SKSE (LE) Detectadas',
       conflictSkyPatcherTitle: 'ALERTA: Conflito com DLL do SkyPatcher LE',
       conflictSkyPatcherBody:
-        'OnlyPatch.dll e uma DLL do SkyPatcher foram encontradas juntas em Data/SKSE/Plugins. Conforme o Guia do OnlyPatch, desative o SkyPatcher LE.',
+        'OnlyPatch.dll e uma DLL do SkyPatcher estão ativas juntas. Desative o SkyPatcher LE — o OnlyPatch o substitui.',
       hazardTitle: 'Risco de Backup .INI na Pasta SkyPatcher',
       hazardBody:
-        'O OnlyPatch lê QUALQUER arquivo que contenha ".ini" no nome dentro de SkyPatcher\\ (mesmo .ini.bak). Mova estes backups para fora:',
+        'O OnlyPatch lê QUALQUER arquivo com ".ini" no nome dentro de SkyPatcher\\ (até .ini.bak). Mova estes arquivos para fora:',
       browserConnect: 'Conectar Pasta (Leitura/Escrita)',
       browserSelectFolder: 'Selecionar Pasta (MO2/Vortex)',
       browserLoadEsp: 'Carregar .ESP / .ESM / .BSA',
-      browserDemo: 'Exemplo LE',
-      browserDropHint:
-        'Arraste arquivos .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt ou *.ini para importar.',
+      browserDropHint: 'Arraste .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt ou *.ini aqui.',
+      downloadSourceZipBtn: 'Baixar Código GitHub (.ZIP para compilar .EXE)',
       managerLabel: 'Gerenciador',
       directWriteActive: 'Escrita direta ativa',
-      zipExportMode: 'Exportação via ZIP / Pasta',
-      metricPlugins: 'Plugins na Ordem',
-      metricMods: 'Mods Detectados',
+      zipFallbackMode: 'Modo Pasta / ZIP',
+      metricPlugins: 'Plugins Ativos',
+      metricMods: 'Mods na Lista',
       metricRecords: 'Registros Indexados',
-      metricInis: 'INIs Existentes',
-      metricLimitLe: 'Limite de 255 Plugins LE',
-      tabPlugins: 'Plugins',
+      metricInis: 'INIs Reais nos Mods',
+      metricLimitLe: 'Limite 255 Plugins LE',
       tabMods: 'Lista de Mods',
-      tabInis: 'Patches Existentes',
-      filterPlaceholder: 'Filtrar lista...',
-      colOrder: 'Ordem',
+      tabPlugins: 'Plugins (Load Order)',
+      tabInis: 'INIs Reais nos Mods',
+      filterPlaceholder: 'Filtrar por nome, mod ou caminho...',
+      onlyActiveMods: 'Apenas mods ativos',
+      colOrder: 'Índice',
       colState: 'Estado',
       colPlugin: 'Arquivo Plugin',
-      colModSource: 'Origem / Mod',
+      colModSource: 'Mod de Origem',
       colRecords: 'Registros',
       colPriority: 'Prioridade',
       colModName: 'Nome do Mod',
       colFrameworks: 'Frameworks',
       colPluginsCount: 'Plugins',
-      noPluginsEmpty: 'Nenhum plugin carregado. Selecione a pasta do MO2/Vortex/Data ou indexe seus plugins.',
-      noModsEmpty: 'Nenhum mod detectado.',
-      noInisEmpty: 'Nenhum arquivo _DISTR.ini, _KID.ini ou SkyPatcher\\*.ini encontrado.',
-      inspectIni: 'Inspecionar INI',
-      closeIni: 'Fechar Código',
-      iniContentOf: 'Conteúdo de',
+      noPluginsEmpty: 'Nenhum plugin escaneado ainda. Selecione suas pastas do Jogo e do MO2/Vortex e clique em Escanear.',
+      noModsEmpty: 'Nenhum mod escaneado ainda.',
+      noInisEmpty: 'Nenhum arquivo _DISTR.ini, _KID.ini ou SkyPatcher\\*.ini encontrado nos mods ativos.',
+      inspectIni: 'Ver Código',
+      closeIni: 'Fechar',
+      openInEditor: 'Abrir no Editor',
+      iniContentOf: 'Conteúdo de:',
       linesCount: 'linhas de regra',
       localizedBadge: 'Localizado',
-      dataFolderFallback: 'Pasta Data',
+      dataFolderFallback: 'Data do Jogo',
     },
     sidebar: {
-      title: 'Catálogo de Registros',
+      title: 'Registros Indexados do Jogo',
       pasteIds: 'Colar IDs',
-      recordsAvailable: 'registros indexados',
+      recordsAvailable: 'registros reais indexados',
+      noRecordsHint: 'Nenhum registro indexado ainda. Escaneie e indexe os .esp/.esm/.bsa na aba 1.',
+      goToScanner: 'Ir para Ambiente & Mods',
       searchPlaceholder: 'Buscar nome, EditorID ou FormID...',
       allTypes: 'Todos os Tipos',
       allPlugins: 'Todos os Plugins',
       selectedCount: 'selecionado(s)',
       clear: 'Limpar',
-      batchSpid: 'Lote SPID',
-      batchKid: 'Lote KID',
-      batchOnlyPatch: 'Lote OnlyPatch',
+      batchSpid: 'Novas Regras SPID',
+      batchKid: 'Nova Regra KID',
+      batchOnlyPatch: 'Nova Regra OnlyPatch',
       showingCount: 'Exibindo',
       selectVisible: 'Selecionar visíveis',
-      noResults: 'Nenhum registro encontrado para os filtros aplicados.',
-      applyToBuilder: 'Enviar para o construtor ativo',
-      overrideLabel: 'Sobrescrito em',
+      noResults: 'Nenhum registro encontrado com os filtros atuais.',
+      insertIntoCurrent: 'Inserir na regra atual',
+      createNewRule: 'Criar nova regra',
+      overrideLabel: 'Sobrescrito em:',
     },
     onlypatch: {
       title: 'Construtor OnlyPatch (Skyrim LE v1.0.0)',
       subtitle:
-        'Altere armas, armaduras, NPCs, magias, raças, leveled lists e todas as 26 pastas de execução em Data/SKSE/Plugins/SkyPatcher/.',
-      newRule: 'Nova Regra OnlyPatch',
-      presetsTitle: 'Modelos Rápidos de Skyrim LE',
-      rulesConfigured: 'Regras OnlyPatch Configuradas',
-      emptyState: 'Nenhuma regra OnlyPatch criada ainda.',
-      createFirst: 'Criar Primeira Regra OnlyPatch',
-      editorTitle: 'Editor da Regra OnlyPatch Selecionada',
-      folderLabel: 'Pasta de Destino (26 Fases do OnlyPatch)',
-      phaseDuringLoad: 'Fase: Durante carga dos plugins',
-      phaseAfterLoad: 'Fase: Após carga dos plugins',
-      iniSwitchLabel: 'Chave no OnlyPatch.ini',
-      targetFileLabel: 'Arquivo .INI de Destino',
+        'Crie ou edite arquivos reais SkyPatcher/<pasta>/*.ini nas 26 fases de execução do jogo.',
+      newRule: 'Nova Regra',
+      importIniLabel: 'Importar INI real dos mods:',
+      importIniPlaceholder: 'Selecionar INI do OnlyPatch...',
+      rulesConfigured: 'Regras OnlyPatch',
+      emptyState: 'Nenhuma regra OnlyPatch criada. Clique em "Nova Regra" ou importe um INI existente dos seus mods.',
+      createFirst: 'Criar Primeira Regra',
+      editorTitle: 'Editor da Regra',
+      stepTarget: '1. Pasta & Arquivo .INI',
+      stepFilters: '2. Filtros de Alvo',
+      stepActions: '3. Alterações Aplicadas',
+      folderLabel: 'Pasta de Destino (26 Fases OnlyPatch)',
+      phaseDuringLoad: 'Durante carga dos plugins',
+      phaseAfterLoad: 'Após carga dos plugins',
+      iniSwitchLabel: 'Chave OnlyPatch.ini',
+      targetFileLabel: 'Nome do Arquivo .INI',
       conditionalBtn: 'Condicional <Plugin.esp>.ini',
-      conditionalHint: 'Só carrega se esse plugin estiver ativo na ordem de carga.',
-      primaryFilterLabel: 'Filtro Primário da Pasta',
-      commentLabel: 'Comentário Descritivo (opcional)',
-      commentPlaceholder: 'Ex.: Ajustar dano das espadas de aço',
+      conditionalHint: 'Só executa se esse plugin estiver ativo na ordem de carga.',
+      primaryFilterLabel: 'Filtro Primário',
+      commentLabel: 'Comentário (opcional)',
+      commentPlaceholder: 'Descreva o que esta regra altera',
       targetsLabel: 'Alvos (Plugin.esp|FormID ou EditorID separados por vírgula)',
-      targetsPlaceholder: 'Skyrim.esm|12EB7,Skyrim.esm|13989',
+      targetsPlaceholder: 'Skyrim.esm|12EB7,NomeDoMod.esp|805',
       extraFiltersLabel: 'Filtros Extras / Restrições (separados por :)',
-      extraFiltersPlaceholder: 'Ex.: filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
-      operationsTitle: 'Operações Encadeadas (:chave=valor)',
+      extraFiltersPlaceholder: 'filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
+      operationsTitle: 'Operações (:chave=valor)',
       addOperation: 'Adicionar Operação',
       quickFiltersLabel: 'Adicionar Filtro:',
-      caseSensitiveTip: 'Aa = sensível a maiúsculas no OnlyPatch LE. Use ponto decimal (1.5), nunca vírgula.',
+      caseSensitiveTip: 'Aa = sensível a maiúsculas/minúsculas. Use sempre ponto (1.5) em decimais.',
       opKeyPlaceholder: 'chave (ex.: attackDamage)',
       opValPlaceholder: 'valor',
       generatedLinePath: 'Linha gerada em',
@@ -886,23 +879,24 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
     },
     spid: {
       title: 'Construtor SPID (v7.2.0-LE)',
-      subtitle:
-        'Distribua feitiços, perks, itens, gritos e roupas para NPCs via Data/*_DISTR.ini sem alterar plugins ESP.',
-      newRule: 'Nova Regra SPID',
-      rulesConfigured: 'Regras SPID Configuradas',
-      emptyState: 'Nenhuma regra SPID criada ainda.',
-      createFirst: 'Criar Primeira Regra SPID',
-      editorTitle: 'Editor da Regra SPID Selecionada',
-      toggleHelp: 'Guia de Sintaxe SPID LE',
-      hideHelp: 'Ocultar guia de sintaxe',
+      subtitle: 'Distribua feitiços, perks, itens, gritos e roupas para NPCs via Data/*_DISTR.ini.',
+      newRule: 'Nova Regra',
+      importIniLabel: 'Importar INI real dos mods:',
+      importIniPlaceholder: 'Selecionar *_DISTR.ini...',
+      rulesConfigured: 'Regras SPID',
+      emptyState: 'Nenhuma regra SPID criada. Clique em "Nova Regra" ou importe um *_DISTR.ini real dos seus mods.',
+      createFirst: 'Criar Primeira Regra',
+      editorTitle: 'Editor da Regra',
+      toggleHelp: 'Sintaxe SPID LE',
+      hideHelp: 'Ocultar sintaxe',
       helpText:
         'Sintaxe LE: FormType = FormID~Plugin.esp | StringFilters | FormFilters | LevelFilters | Traits | Count | Chance. "-" exclui e "*" é coringa. MergeMapper "$" NÃO funciona no LE.',
       targetFileLabel: 'Arquivo de Destino (_DISTR.ini)',
-      commentLabel: 'Comentário Descritivo (opcional)',
-      commentPlaceholder: 'Ex.: Entregar poções de cura para bandidos',
-      formTypeLabel: 'Tipo de Registro (FormType)',
-      formIdLabel: 'FormID~Plugin ou EditorID de Origem',
-      stringFiltersLabel: 'StringFilters (Nomes ou EditorIDs de NPCs)',
+      commentLabel: 'Comentário (opcional)',
+      commentPlaceholder: 'Descreva esta regra de distribuição',
+      formTypeLabel: 'Tipo (FormType)',
+      formIdLabel: 'FormID~Plugin ou EditorID a distribuir',
+      stringFiltersLabel: 'StringFilters (Nome ou EditorID de NPC)',
       formFiltersLabel: 'FormFilters (Facções, Raças, Keywords)',
       levelFiltersLabel: 'LevelFilters (Nível / Skill)',
       countLabel: 'Quantidade (Count)',
@@ -916,7 +910,7 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       uniqueNotU: '-U (Sem Únicos)',
       summonAny: 'Invocável: Qualquer',
       ageAny: 'Idade: Qualquer',
-      ageNotChild: '-Child (Excluir Crianças)',
+      ageNotChild: '-Child (Sem Crianças)',
       ageChild: 'Child (Apenas Crianças)',
       generatedLine: 'Linha gerada em Data/*_DISTR.ini',
       filtersPrefix: 'Filtros',
@@ -924,19 +918,21 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
     kid: {
       title: 'Construtor KID (v5.0.1-LE)',
       subtitle:
-        'Distribua keywords existentes ou dinâmicas em armas, armaduras, feitiços e locais via Data/KeywordItemDistributor/*_KID.ini.',
-      newRule: 'Nova Regra KID',
-      rulesConfigured: 'Regras KID Configuradas',
-      emptyState: 'Nenhuma regra KID criada ainda.',
-      createFirst: 'Criar Primeira Regra KID',
-      editorTitle: 'Editor da Regra KID Selecionada',
+        'Distribua keywords em armas, armaduras, feitiços e locais via Data/KeywordItemDistributor/*_KID.ini.',
+      newRule: 'Nova Regra',
+      importIniLabel: 'Importar INI real dos mods:',
+      importIniPlaceholder: 'Selecionar *_KID.ini...',
+      rulesConfigured: 'Regras KID',
+      emptyState: 'Nenhuma regra KID criada. Clique em "Nova Regra" ou importe um *_KID.ini real dos seus mods.',
+      createFirst: 'Criar Primeira Regra',
+      editorTitle: 'Editor da Regra',
       targetFileLabel: 'Arquivo de Destino (_KID.ini)',
-      commentLabel: 'Comentário Descritivo (opcional)',
-      commentPlaceholder: 'Ex.: Marcar espadas de mod com WeapMaterialSteel',
+      commentLabel: 'Comentário (opcional)',
+      commentPlaceholder: 'Descreva o que esta regra marca',
       keywordLabel: 'Keyword (FormID~Plugin ou EditorID dinâmico)',
       targetTypeLabel: 'Tipo Alvo (Type)',
-      targetsLabel: 'Alvos (FormID~Plugin, EditorID, .nif ou Plugin.esp inteiro)',
-      insertWholePlugin: '+ Inserir Plugin Inteiro',
+      targetsLabel: 'Alvos (FormID~Plugin, EditorID, .nif ou Plugin.esp)',
+      insertWholePlugin: '+ Inserir Plugin',
       traitsLabel: 'Traits (opcional)',
       chanceLabel: 'Chance (%) (opcional, padrão 100)',
       generatedLine: 'Linha gerada em Data/KeywordItemDistributor/*_KID.ini',
@@ -946,98 +942,83 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
     logs: {
       title: 'Diagnóstico de Logs SKSE & OnlyPatch.ini',
       subtitle:
-        'Analise os logs reais em Documents\\My Games\\Skyrim\\SKSE para detectar travamentos de pasta, FormIDs inválidos, filtros zerados e ajustar o OnlyPatch.ini.',
+        'Analise os logs reais em Documents\\My Games\\Skyrim\\SKSE e ative/desative chaves no OnlyPatch.ini.',
       logsFolderLabel: 'Pasta dos Logs SKSE',
       pickLogsFolder: 'Escolher Pasta de Logs SKSE',
       refreshLogs: 'Recarregar Logs',
-      noLogsFound: 'Nenhum log do SKSE encontrado nesta pasta ainda.',
+      noLogsFound: 'Nenhum log do SKSE encontrado nesta pasta.',
       errorsFound: 'Erros',
       warningsFound: 'Avisos',
       changesApplied: 'Alterações Aplicadas',
-      highlightsTitle: 'Problemas Detectados & Eventos Principais',
+      highlightsTitle: 'Problemas e Eventos Detectados',
       rawLogTitle: 'Trecho do Log Original',
       onlyPatchIniTitle: 'Chaves do OnlyPatch.ini',
-      onlyPatchIniMissing:
-        'OnlyPatch.ini não foi encontrado no ambiente MO2/Vortex/Data escaneado.',
+      onlyPatchIniMissing: 'OnlyPatch.ini não encontrado no ambiente escaneado.',
       saveOnlyPatchIni: 'Salvar OnlyPatch.ini',
       savedOnlyPatchIni: 'OnlyPatch.ini salvo sem BOM.',
     },
     simulator: {
-      title: 'Prévia de Alvos na Ordem de Carga Real',
-      matchedOf: 'correspondências de',
-      noRecordsLoaded: 'Indexe os plugins na aba Ordem de Carga para simular correspondências reais.',
+      title: 'Registros Reais Atingidos na Ordem de Carga',
+      matchedOf: 'atingidos de',
+      noRecordsLoaded: 'Indexe seus plugins na aba 1 para verificar quais registros reais do jogo correspondem a esta regra.',
       unfilteredWarning:
-        'Regra sem filtro: esta pasta altera TODOS os registros desta categoria no jogo (exceto Player).',
-      noOpWarning: 'Esta pasta não faz nada sem filtro — informe alvos ou filtros.',
+        'Regra sem filtro: aplica a TODOS os registros desta categoria no jogo (exceto Player).',
+      noOpWarning: 'Esta pasta exige filtro — informe alvos ou filtros.',
       moreMatches: 'outros registros atingidos...',
     },
-    preview: {
-      title: 'Prévia dos Arquivos INI',
-      filesLabel: 'arquivo(s)',
-      errorsLabel: 'erro(s)',
-      warningsLabel: 'aviso(s)',
-      emptyState: 'Ative ao menos uma regra SPID, KID ou OnlyPatch para visualizar os INIs gerados.',
-      rulesLabel: 'regra(s)',
-      noBomNote: 'Salvo em UTF-8 sem BOM + CRLF.',
+    diskBar: {
+      title: 'Salvar Arquivos .INI no Disco (UTF-8 sem BOM + CRLF)',
+      destLabel: 'Destino',
+      destMo2Mod: 'Pasta de Mod no MO2',
+      destMo2Overwrite: 'MO2 Overwrite',
+      destData: 'Skyrim Data / Vortex',
+      modFolderNameLabel: 'Nome da Pasta do Mod',
+      includeMetaIni: 'Gerar meta.ini do MO2',
+      activateInMo2: 'Ativar no modlist.txt',
+      saveToDiskBtn: 'Salvar Arquivos no Disco',
+      saveToBrowserFolderBtn: 'Gravar na Pasta Conectada',
+      downloadIniFilesBtn: 'Baixar .ZIP',
+      savingText: 'Gravando arquivos INI no disco...',
+      savedSuccess: 'Salvo em',
+      noActiveForTool: 'Crie e ative pelo menos uma regra acima para salvar os arquivos INI.',
+      utf8Reminder: 'UTF-8 estrito sem BOM + CRLF.',
     },
     pasteModal: {
       title: 'Colar FormIDs, EditorIDs ou Linhas do xEdit',
       defaultPlugin: 'Plugin Padrão (para FormIDs crus)',
-      targetBuilder: 'Enviar para Construtor',
+      targetBuilder: 'Enviar para Ferramenta',
       inputLabel: 'Cole um ou mais identificadores (um por linha ou separados por vírgula)',
       placeholder:
-        'Exemplos aceitos:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMyMod.esp|805\n00012E49',
-      normalizedPreview: 'Prévia Normalizada',
+        'Exemplos:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMeuMod.esp|805\n00012E49',
+      normalizedPreview: 'Formato Normalizado',
       emptyPreview: 'Nenhum item colado ainda.',
-      applyBtn: 'Aplicar no Construtor',
-    },
-    exportModal: {
-      title: 'Exportar e Aplicar Pacote de Patch',
-      packName: 'Nome do Mod / Pacote',
-      version: 'Versão',
-      targetManager: 'Gerenciador Alvo',
-      author: 'Autor',
-      includeMetaIni: 'Incluir meta.ini para registro automático no MO2',
-      activateInMo2: 'Ativar mod automaticamente no modlist.txt do MO2',
-      packageStructure: 'Estrutura do Pacote',
-      noActiveRules: 'Nenhuma regra ativa para exportar. Crie ou ative ao menos uma regra.',
-      linesCount: 'regras',
-      noBomReminder:
-        'Todos os INIs são gravados em UTF-8 sem BOM (CRLF). OnlyPatch.dll e OnlyPatch.ini nunca são empacotados dentro do seu mod.',
-      downloadPs1: 'Script .PS1',
-      downloadSourceZip: 'Código GitHub (.ZIP para .EXE)',
-      applyDesktopDisk: 'Gravar Direto no MO2 / Vortex / Data',
-      applyBrowserFolder: 'Aplicar na Pasta Local',
-      downloadZip: 'Baixar .ZIP',
-      writingDisk: 'Gravando arquivos de patch no disco...',
-      desktopSuccess: 'Gravado com sucesso em',
+      applyBtn: 'Aplicar na Ferramenta',
     },
     toasts: {
       envScanned: 'Ambiente escaneado',
       pluginsIndexed: 'Indexação concluída',
       browserImported: 'Importação concluída',
-      sampleRestored: 'Conjunto de exemplo de Skyrim LE restaurado.',
-      addedSpidBatch: 'regras adicionadas ao SPID.',
-      addedKidBatch: 'Regra KID criada com os registros selecionados.',
-      addedOnlyPatchBatch: 'Regra OnlyPatch criada com os alvos selecionados.',
+      addedSpidBatch: 'regras criadas no SPID.',
+      addedKidBatch: 'Regra criada no KID.',
+      addedOnlyPatchBatch: 'Regra criada no OnlyPatch.',
+      insertedIntoRule: 'Alvo adicionado à regra atual.',
+      importedIniRules: 'regra(s) importada(s) para edição.',
       pastedApplied: 'identificador(es) aplicado(s).',
       iniSaved: 'OnlyPatch.ini salvo com sucesso.',
-      noBrowserWriteSupport:
-        'Seu navegador não suporta escrita direta aqui. Use "Selecionar Pasta" e exporte em .ZIP.',
-      folderConnected: 'Pasta conectada para gravação direta.',
-      directAccessBlocked:
-        'Acesso direto bloqueado neste contexto. Use "Selecionar Pasta" e exporte o .ZIP.',
+      diskSaved: 'Arquivos INI salvos no disco.',
+      noBrowserWriteSupport: 'Escrita direta indisponível neste navegador. Conecte a pasta na aba 1.',
+      folderConnected: 'Pasta conectada.',
+      directAccessBlocked: 'Acesso direto bloqueado neste navegador.',
     },
   },
 
   es: {
     nav: {
-      loadorder: 'Orden de Carga',
+      loadorder: '1. Entorno y Mods',
       onlypatch: 'OnlyPatch',
       spid: 'SPID',
       kid: 'KID',
       logs: 'Logs SKSE & INI',
-      exportCta: 'Exportar Paquete',
     },
     common: {
       active: 'Activo',
@@ -1056,160 +1037,159 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       none: 'Ninguno',
       all: 'Todos',
       enableRule: 'Activar regla',
-    },
-    presets: {
-      presetIronWeapons: {
-        title: 'Reforzar Armas de Hierro (+33%)',
-        desc: 'Multiplica attackDamageMult=1.33 en WeapMaterialIron sin tocar plugins.',
-      },
-      presetArmorSteel: {
-        title: 'Corazas de Acero (+10% Armadura)',
-        desc: 'Aumenta damageResistMultiply=1.1 en ArmorMaterialSteel en el slot 2 (pecho).',
-      },
-      presetCheaperFlames: {
-        title: 'Llamas con Coste Base 10',
-        desc: 'Define baseCost=10 junto a setFlags=costoverride requerido por Skyrim LE.',
-      },
-      presetLydiaEssential: {
-        title: 'Hacer a Lydia Esencial',
-        desc: 'Marca Skyrim.esm|A2C8E con setEssential=true en npc\\.',
-      },
-      presetFasterHorses: {
-        title: 'Caballos Más Rápidos (585)',
-        desc: 'Define runForward=585 en Horse_Default_MT en movementType\\.',
-      },
-      presetHealingPotions: {
-        title: 'Pociones de Curación +50%',
-        desc: 'Escala la magnitud de Restore Health 1.5x mediante mgefsToChange.',
-      },
+      openFolder: 'Abrir Carpeta',
     },
     loadorder: {
-      title: 'Orden de Carga, Gestor e Indexador TES4',
+      title: 'Escáner de Entorno Skyrim LE y Lista Real de Mods',
       subtitleDesktop:
-        'Conéctate directamente a tus carpetas de Mod Organizer 2, Vortex o Skyrim LE Data para leer .esp/.esm, .bsa y .STRINGS.',
+        'Selecciona la Carpeta Original del Juego (TESV.exe + Data) y tu Gestor de Mods (MO2 / Vortex) para leer mods reales, overwrite/, plugins e INIs existentes.',
       subtitleBrowser:
-        'Importa tu carpeta de MO2, Vortex o Skyrim LE Data para extraer FormIDs reales de .esp/.esm/.bsa e inspeccionar parches.',
-      detectedTitle: 'Instalaciones Locales Detectadas',
-      noDetected: 'No se detectó ninguna carpeta MO2 o Skyrim LE — selecciónala manualmente.',
-      browseFolder: 'Elegir Carpeta MO2 / Vortex / Data',
-      rescanEnv: 'Reescanear Entorno',
+        'Vista Web: conecta tu carpeta local de MO2, Vortex o Skyrim Data para leer .esp/.esm/.bsa e INIs reales.',
+      gameCardTitle: 'A. Carpeta Original del Juego (TESV.exe + Data)',
+      gameCardDesc: 'Verifica versión de TESV.exe (1.9.32.x LE), SKSE loader, ESMs base y archivos BSA.',
+      browseGameFolder: 'Elegir Carpeta Skyrim LE',
+      detectedGamesLabel: 'Instalaciones Detectadas',
+      tesvMissing: 'TESV.exe no encontrado en la ruta del juego',
+      tesvVersionLabel: 'TESV.exe',
+      tesvLeOk: 'Skyrim LE 1.9.32 verificado',
+      tesvVersionWarn: 'Versión distinta de Skyrim LE 1.9.32',
+      skseLoaderLabel: 'SKSE Loader & Runtime',
+      baseEsmsLabel: 'ESMs Base',
+      bsaCountLabel: 'Archivos BSA',
+      sksePluginsDirCount: 'DLLs en Data/SKSE/Plugins',
+      managerCardTitle: 'B. Gestor y Lista de Mods (MO2 / Vortex)',
+      managerCardDesc: 'Lee modlist.txt, perfil activo, overwrite/, loadorder.txt e INIs de los mods.',
+      browseManagerFolder: 'Elegir Carpeta MO2 / Vortex',
+      detectedManagersLabel: 'Gestores Detectados',
+      noDetected: 'No se detectó carpeta automáticamente — elige arriba.',
+      profileLabel: 'Perfil MO2',
+      overwriteBadge: 'Overwrite escaneado',
+      scanNow: 'Escanear Carpetas Ahora',
       indexPlugins: 'Indexar TES4 + BSA + STRINGS',
       indexingLabel: 'Indexando TES4 / BSA',
-      profileLabel: 'Perfil MO2',
-      skseDllStatusTitle: 'Comprobación de DLLs SKSE (LE)',
+      skseDllStatusTitle: 'DLLs de Frameworks SKSE (LE) Detectadas',
       conflictSkyPatcherTitle: 'ALERTA: Conflicto con DLL de SkyPatcher LE',
       conflictSkyPatcherBody:
-        'Se detectaron OnlyPatch.dll y una DLL de SkyPatcher en Data/SKSE/Plugins. Según la Guía de OnlyPatch, desactiva SkyPatcher LE.',
+        'OnlyPatch.dll y una DLL de SkyPatcher están presentes juntas. Desactiva SkyPatcher LE.',
       hazardTitle: 'Riesgo de Backup .INI en Carpeta SkyPatcher',
       hazardBody:
-        'OnlyPatch lee CUALQUIER archivo que contenga ".ini" dentro de SkyPatcher\\ (incluso .ini.bak). Mueve estos archivos fuera:',
+        'OnlyPatch lee CUALQUIER archivo con ".ini" dentro de SkyPatcher\\ (incluso .ini.bak). Muévelos fuera:',
       browserConnect: 'Conectar Carpeta (Lectura/Escritura)',
       browserSelectFolder: 'Seleccionar Carpeta (MO2/Vortex)',
       browserLoadEsp: 'Cargar .ESP / .ESM / .BSA',
-      browserDemo: 'Ejemplo LE',
-      browserDropHint:
-        'Arrastra archivos .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt o *.ini aquí.',
+      browserDropHint: 'Arrastra .esp, .esm, .bsa, .strings, modlist.txt, plugins.txt o *.ini aquí.',
+      downloadSourceZipBtn: 'Descargar Código GitHub (.ZIP para compilar .EXE)',
       managerLabel: 'Gestor',
       directWriteActive: 'Escritura directa activa',
-      zipExportMode: 'Exportación por ZIP / Carpeta',
-      metricPlugins: 'Plugins en Orden',
-      metricMods: 'Mods Detectados',
+      zipFallbackMode: 'Modo Carpeta / ZIP',
+      metricPlugins: 'Plugins Activos',
+      metricMods: 'Mods en Lista',
       metricRecords: 'Registros Indexados',
-      metricInis: 'INIs Existentes',
-      metricLimitLe: 'Límite de 255 Plugins LE',
-      tabPlugins: 'Plugins',
+      metricInis: 'INIs Reales',
+      metricLimitLe: 'Límite 255 Plugins LE',
       tabMods: 'Lista de Mods',
-      tabInis: 'Parches Existentes',
-      filterPlaceholder: 'Filtrar lista...',
-      colOrder: 'Orden',
+      tabPlugins: 'Plugins (Orden de Carga)',
+      tabInis: 'INIs Reales de Mods',
+      filterPlaceholder: 'Filtrar por nombre, mod o ruta...',
+      onlyActiveMods: 'Solo mods activos',
+      colOrder: 'Índice',
       colState: 'Estado',
       colPlugin: 'Archivo Plugin',
-      colModSource: 'Origen / Mod',
+      colModSource: 'Mod Origen',
       colRecords: 'Registros',
       colPriority: 'Prioridad',
       colModName: 'Nombre del Mod',
       colFrameworks: 'Frameworks',
       colPluginsCount: 'Plugins',
-      noPluginsEmpty: 'No hay plugins cargados. Elige la carpeta MO2/Vortex/Data o indexa tus plugins.',
-      noModsEmpty: 'No se detectaron mods.',
-      noInisEmpty: 'No se encontraron archivos _DISTR.ini, _KID.ini o SkyPatcher\\*.ini.',
-      inspectIni: 'Inspeccionar INI',
-      closeIni: 'Cerrar Código',
-      iniContentOf: 'Contenido de',
+      noPluginsEmpty: 'Aún no hay plugins escaneados. Selecciona tus carpetas y pulsa Escanear.',
+      noModsEmpty: 'Aún no hay mods escaneados.',
+      noInisEmpty: 'No se encontraron _DISTR.ini, _KID.ini ni SkyPatcher\\*.ini en los mods activos.',
+      inspectIni: 'Ver Código',
+      closeIni: 'Cerrar',
+      openInEditor: 'Abrir en Editor',
+      iniContentOf: 'Contenido de:',
       linesCount: 'líneas de regla',
       localizedBadge: 'Localizado',
-      dataFolderFallback: 'Carpeta Data',
+      dataFolderFallback: 'Data del Juego',
     },
     sidebar: {
-      title: 'Catálogo de Registros',
+      title: 'Registros Indexados del Juego',
       pasteIds: 'Pegar IDs',
-      recordsAvailable: 'registros indexados',
+      recordsAvailable: 'registros reales indexados',
+      noRecordsHint: 'Sin registros indexados. Escanea e indexa tus .esp/.esm/.bsa en el paso 1.',
+      goToScanner: 'Ir a Entorno y Mods',
       searchPlaceholder: 'Buscar nombre, EditorID o FormID...',
       allTypes: 'Todos los Tipos',
       allPlugins: 'Todos los Plugins',
       selectedCount: 'seleccionado(s)',
       clear: 'Limpiar',
-      batchSpid: 'Lote SPID',
-      batchKid: 'Lote KID',
-      batchOnlyPatch: 'Lote OnlyPatch',
+      batchSpid: 'Nuevas Reglas SPID',
+      batchKid: 'Nueva Regla KID',
+      batchOnlyPatch: 'Nueva Regla OnlyPatch',
       showingCount: 'Mostrando',
       selectVisible: 'Seleccionar visibles',
-      noResults: 'Ningún registro coincide con los filtros.',
-      applyToBuilder: 'Enviar al constructor activo',
-      overrideLabel: 'Sobrescrito en',
+      noResults: 'Sin registros para los filtros aplicados.',
+      insertIntoCurrent: 'Añadir a regla actual',
+      createNewRule: 'Crear nueva regla',
+      overrideLabel: 'Sobrescrito en:',
     },
     onlypatch: {
       title: 'Constructor OnlyPatch (Skyrim LE v1.0.0)',
       subtitle:
-        'Modifica armas, armaduras, NPCs, hechizos, razas, listas niveladas y las 26 carpetas en Data/SKSE/Plugins/SkyPatcher/.',
-      newRule: 'Nueva Regla OnlyPatch',
-      presetsTitle: 'Plantillas Rápidas de Skyrim LE',
-      rulesConfigured: 'Reglas OnlyPatch Configuradas',
-      emptyState: 'Aún no hay reglas OnlyPatch creadas.',
-      createFirst: 'Crear Primera Regla OnlyPatch',
-      editorTitle: 'Editor de la Regla OnlyPatch Seleccionada',
-      folderLabel: 'Carpeta de Destino (26 Fases de OnlyPatch)',
-      phaseDuringLoad: 'Fase: Durante carga de plugins',
-      phaseAfterLoad: 'Fase: Tras carga de plugins',
+        'Crea o edita archivos reales SkyPatcher/<carpeta>/*.ini en las 26 fases de ejecución.',
+      newRule: 'Nueva Regla',
+      importIniLabel: 'Importar INI real de los mods:',
+      importIniPlaceholder: 'Elegir INI de OnlyPatch...',
+      rulesConfigured: 'Reglas OnlyPatch',
+      emptyState: 'Sin reglas OnlyPatch. Pulsa "Nueva Regla" o importa un INI existente de tus mods.',
+      createFirst: 'Crear Primera Regla',
+      editorTitle: 'Editor de Regla',
+      stepTarget: '1. Carpeta y Archivo .INI',
+      stepFilters: '2. Filtros de Objetivo',
+      stepActions: '3. Cambios Aplicados',
+      folderLabel: 'Carpeta Destino (26 Fases OnlyPatch)',
+      phaseDuringLoad: 'Durante carga de plugins',
+      phaseAfterLoad: 'Tras carga de plugins',
       iniSwitchLabel: 'Interruptor OnlyPatch.ini',
-      targetFileLabel: 'Archivo .INI de Destino',
+      targetFileLabel: 'Nombre del Archivo .INI',
       conditionalBtn: 'Condicional <Plugin.esp>.ini',
       conditionalHint: 'Solo se carga si ese plugin está activo en el orden de carga.',
-      primaryFilterLabel: 'Filtro Primario de Carpeta',
-      commentLabel: 'Comentario Descriptivo (opcional)',
-      commentPlaceholder: 'Ej.: Ajustar daño de espadas de acero',
+      primaryFilterLabel: 'Filtro Primario',
+      commentLabel: 'Comentario (opcional)',
+      commentPlaceholder: 'Describe qué modifica esta regla',
       targetsLabel: 'Objetivos (Plugin.esp|FormID o EditorID separados por coma)',
-      targetsPlaceholder: 'Skyrim.esm|12EB7,Skyrim.esm|13989',
-      extraFiltersLabel: 'Filtros Extras / Restricciones (separados por :)',
-      extraFiltersPlaceholder: 'Ej.: filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
-      operationsTitle: 'Operaciones Encadenadas (:clave=valor)',
+      targetsPlaceholder: 'Skyrim.esm|12EB7,MiMod.esp|805',
+      extraFiltersLabel: 'Filtros Extra / Restricciones (separados por :)',
+      extraFiltersPlaceholder: 'filterByBipedSlots=2:filterByWeaponsExcluded=Skyrim.esm|139B1',
+      operationsTitle: 'Operaciones (:clave=valor)',
       addOperation: 'Añadir Operación',
       quickFiltersLabel: 'Añadir Filtro:',
-      caseSensitiveTip: 'Aa = sensible a mayúsculas en OnlyPatch LE. Usa punto decimal (1.5), nunca coma.',
-      opKeyPlaceholder: 'clave (ej.: attackDamage)',
+      caseSensitiveTip: 'Aa = clave sensible a mayúsculas. Usa siempre punto decimal (1.5).',
+      opKeyPlaceholder: 'clave (ej. attackDamage)',
       opValPlaceholder: 'valor',
       generatedLinePath: 'Línea generada en',
       noOpsYet: 'Sin operaciones',
     },
     spid: {
       title: 'Constructor SPID (v7.2.0-LE)',
-      subtitle:
-        'Distribuye hechizos, perks, objetos, gritos y atuendos a NPCs mediante Data/*_DISTR.ini sin modificar plugins ESP.',
-      newRule: 'Nueva Regla SPID',
-      rulesConfigured: 'Reglas SPID Configuradas',
-      emptyState: 'Aún no hay reglas SPID creadas.',
-      createFirst: 'Crear Primera Regla SPID',
-      editorTitle: 'Editor de la Regla SPID Seleccionada',
-      toggleHelp: 'Guía de Sintaxis SPID LE',
-      hideHelp: 'Ocultar guía de sintaxis',
+      subtitle: 'Distribuye hechizos, perks, objetos, gritos y atuendos a NPCs mediante Data/*_DISTR.ini.',
+      newRule: 'Nueva Regla',
+      importIniLabel: 'Importar INI real de los mods:',
+      importIniPlaceholder: 'Elegir *_DISTR.ini...',
+      rulesConfigured: 'Reglas SPID',
+      emptyState: 'Sin reglas SPID. Pulsa "Nueva Regla" o importa un *_DISTR.ini real de tus mods.',
+      createFirst: 'Crear Primera Regla',
+      editorTitle: 'Editor de Regla',
+      toggleHelp: 'Sintaxis SPID LE',
+      hideHelp: 'Ocultar sintaxis',
       helpText:
-        'Sintaxis LE: FormType = FormID~Plugin.esp | StringFilters | FormFilters | LevelFilters | Traits | Count | Chance. "-" excluye y "*" es comodín. MergeMapper "$" NO funciona en LE.',
-      targetFileLabel: 'Archivo de Destino (_DISTR.ini)',
-      commentLabel: 'Comentario Descriptivo (opcional)',
-      commentPlaceholder: 'Ej.: Dar pociones de curación a bandidos',
-      formTypeLabel: 'Tipo de Registro (FormType)',
-      formIdLabel: 'FormID~Plugin o EditorID de Origen',
-      stringFiltersLabel: 'StringFilters (Nombres o EditorIDs de NPCs)',
+        'Sintaxis LE: FormType = FormID~Plugin.esp | StringFilters | FormFilters | LevelFilters | Traits | Count | Chance. "-" excluye y "*" comodín. MergeMapper "$" NO funciona en LE.',
+      targetFileLabel: 'Archivo Destino (_DISTR.ini)',
+      commentLabel: 'Comentario (opcional)',
+      commentPlaceholder: 'Describe esta regla de distribución',
+      formTypeLabel: 'Tipo (FormType)',
+      formIdLabel: 'FormID~Plugin o EditorID a distribuir',
+      stringFiltersLabel: 'StringFilters (Nombre o EditorID de NPC)',
       formFiltersLabel: 'FormFilters (Facciones, Razas, Keywords)',
       levelFiltersLabel: 'LevelFilters (Nivel / Habilidad)',
       countLabel: 'Cantidad (Count)',
@@ -1223,7 +1203,7 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       uniqueNotU: '-U (Sin Únicos)',
       summonAny: 'Invocable: Cualquiera',
       ageAny: 'Edad: Cualquiera',
-      ageNotChild: '-Child (Excluir Niños)',
+      ageNotChild: '-Child (Sin Niños)',
       ageChild: 'Child (Solo Niños)',
       generatedLine: 'Línea generada en Data/*_DISTR.ini',
       filtersPrefix: 'Filtros',
@@ -1231,19 +1211,21 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
     kid: {
       title: 'Constructor KID (v5.0.1-LE)',
       subtitle:
-        'Distribuye keywords existentes o dinámicas en armas, armaduras, hechizos y ubicaciones vía Data/KeywordItemDistributor/*_KID.ini.',
-      newRule: 'Nueva Regla KID',
-      rulesConfigured: 'Reglas KID Configuradas',
-      emptyState: 'Aún no hay reglas KID creadas.',
-      createFirst: 'Crear Primera Regla KID',
-      editorTitle: 'Editor de la Regla KID Seleccionada',
-      targetFileLabel: 'Archivo de Destino (_KID.ini)',
-      commentLabel: 'Comentario Descriptivo (opcional)',
-      commentPlaceholder: 'Ej.: Etiquetar espadas con WeapMaterialSteel',
+        'Asigna keywords a armas, armaduras, hechizos y ubicaciones mediante Data/KeywordItemDistributor/*_KID.ini.',
+      newRule: 'Nueva Regla',
+      importIniLabel: 'Importar INI real de los mods:',
+      importIniPlaceholder: 'Elegir *_KID.ini...',
+      rulesConfigured: 'Reglas KID',
+      emptyState: 'Sin reglas KID. Pulsa "Nueva Regla" o importa un *_KID.ini real de tus mods.',
+      createFirst: 'Crear Primera Regla',
+      editorTitle: 'Editor de Regla',
+      targetFileLabel: 'Archivo Destino (_KID.ini)',
+      commentLabel: 'Comentario (opcional)',
+      commentPlaceholder: 'Describe esta regla de keyword',
       keywordLabel: 'Keyword (FormID~Plugin o EditorID dinámico)',
-      targetTypeLabel: 'Tipo de Objetivo (Type)',
-      targetsLabel: 'Objetivos (FormID~Plugin, EditorID, .nif o Plugin.esp completo)',
-      insertWholePlugin: '+ Insertar Plugin Completo',
+      targetTypeLabel: 'Tipo Objetivo (Type)',
+      targetsLabel: 'Objetivos (FormID~Plugin, EditorID, .nif o Plugin.esp)',
+      insertWholePlugin: '+ Insertar Plugin',
       traitsLabel: 'Traits (opcional)',
       chanceLabel: 'Probabilidad (%) (opcional, 100 por defecto)',
       generatedLine: 'Línea generada en Data/KeywordItemDistributor/*_KID.ini',
@@ -1251,93 +1233,79 @@ export const TRANSLATIONS: Record<I18nLocale, AppStrings> = {
       targetsPrefix: 'Objetivos',
     },
     logs: {
-      title: 'Diagnóstico de Logs SKSE & OnlyPatch.ini',
+      title: 'Diagnóstico de Logs SKSE y OnlyPatch.ini',
       subtitle:
-        'Inspecciona los logs reales en Documents\\My Games\\Skyrim\\SKSE para detectar detenciones de carpeta, FormIDs inválidos, filtros vacíos y ajustar OnlyPatch.ini.',
+        'Analiza los logs reales en Documents\\My Games\\Skyrim\\SKSE y alterna interruptores de OnlyPatch.ini.',
       logsFolderLabel: 'Carpeta de Logs SKSE',
       pickLogsFolder: 'Elegir Carpeta de Logs SKSE',
       refreshLogs: 'Recargar Logs',
-      noLogsFound: 'No se encontraron logs de SKSE en esta carpeta todavía.',
+      noLogsFound: 'No se encontraron logs de SKSE en esta carpeta.',
       errorsFound: 'Errores',
       warningsFound: 'Avisos',
       changesApplied: 'Cambios Aplicados',
-      highlightsTitle: 'Problemas Detectados y Eventos Clave',
-      rawLogTitle: 'Extracto del Log Original',
+      highlightsTitle: 'Problemas y Eventos Detectados',
+      rawLogTitle: 'Fragmento del Log Original',
       onlyPatchIniTitle: 'Interruptores de OnlyPatch.ini',
-      onlyPatchIniMissing:
-        'No se encontró OnlyPatch.ini en el entorno MO2/Vortex/Data escaneado.',
+      onlyPatchIniMissing: 'No se encontró OnlyPatch.ini en el entorno escaneado.',
       saveOnlyPatchIni: 'Guardar OnlyPatch.ini',
       savedOnlyPatchIni: 'OnlyPatch.ini guardado sin BOM.',
     },
     simulator: {
-      title: 'Vista Previa en tu Orden de Carga Real',
-      matchedOf: 'coincidencias de',
-      noRecordsLoaded: 'Indexa los plugins en Orden de Carga para simular coincidencias reales.',
+      title: 'Registros Reales Alcanzados en el Orden de Carga',
+      matchedOf: 'alcanzados de',
+      noRecordsLoaded: 'Indexa tus plugins en el paso 1 para ver los registros reales afectados.',
       unfilteredWarning:
-        'Regla sin filtro: esta carpeta afectará a TODOS los registros de esta categoría en el juego (salvo al Jugador).',
-      noOpWarning: 'Esta carpeta no hace nada sin filtro — define objetivos o filtros.',
-      moreMatches: 'registros más coincidentes...',
+        'Regla sin filtro: aplica a TODOS los registros de esta categoría en el juego (salvo el jugador).',
+      noOpWarning: 'Esta carpeta requiere filtro — indica objetivos o filtros.',
+      moreMatches: 'registros más alcanzados...',
     },
-    preview: {
-      title: 'Vista Previa de Archivos INI',
-      filesLabel: 'archivo(s)',
-      errorsLabel: 'error(es)',
-      warningsLabel: 'aviso(s)',
-      emptyState: 'Activa al menos una regla SPID, KID o OnlyPatch para ver los archivos INI generados.',
-      rulesLabel: 'regla(s)',
-      noBomNote: 'Guardado en UTF-8 sin BOM + CRLF.',
+    diskBar: {
+      title: 'Guardar Archivos .INI en Disco (UTF-8 sin BOM + CRLF)',
+      destLabel: 'Destino',
+      destMo2Mod: 'Carpeta de Mod en MO2',
+      destMo2Overwrite: 'MO2 Overwrite',
+      destData: 'Skyrim Data / Vortex',
+      modFolderNameLabel: 'Nombre de Carpeta del Mod',
+      includeMetaIni: 'Escribir meta.ini de MO2',
+      activateInMo2: 'Activar en modlist.txt',
+      saveToDiskBtn: 'Guardar Archivos en Disco',
+      saveToBrowserFolderBtn: 'Escribir en Carpeta Conectada',
+      downloadIniFilesBtn: 'Descargar .ZIP',
+      savingText: 'Escribiendo archivos INI en disco...',
+      savedSuccess: 'Guardado en',
+      noActiveForTool: 'Crea y activa al menos una regla arriba para guardar archivos INI.',
+      utf8Reminder: 'UTF-8 estricto sin BOM + CRLF.',
     },
     pasteModal: {
       title: 'Pegar FormIDs, EditorIDs o Líneas de xEdit',
       defaultPlugin: 'Plugin por Defecto (para FormIDs sueltos)',
-      targetBuilder: 'Enviar al Constructor',
-      inputLabel: 'Pega uno o más identificadores (uno por línea o separados por coma)',
+      targetBuilder: 'Enviar a Constructor',
+      inputLabel: 'Pega uno o más identificadores (por línea o separados por coma)',
       placeholder:
-        'Ejemplos aceptados:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMyMod.esp|805\n00012E49',
-      normalizedPreview: 'Vista Previa Normalizada',
-      emptyPreview: 'Nada pegado todavía.',
+        'Ejemplos:\n0x12EB7~Skyrim.esm\n[WEAP:00013989] SteelSword\nMiMod.esp|805\n00012E49',
+      normalizedPreview: 'Formato Normalizado',
+      emptyPreview: 'Nada pegado aún.',
       applyBtn: 'Aplicar al Constructor',
-    },
-    exportModal: {
-      title: 'Exportar y Aplicar Paquete de Parche',
-      packName: 'Nombre del Mod / Paquete',
-      version: 'Versión',
-      targetManager: 'Gestor Destino',
-      author: 'Autor',
-      includeMetaIni: 'Incluir meta.ini para registro automático en MO2',
-      activateInMo2: 'Activar mod automáticamente en modlist.txt de MO2',
-      packageStructure: 'Estructura del Paquete',
-      noActiveRules: 'No hay reglas activas para exportar. Crea o activa al menos una.',
-      linesCount: 'reglas',
-      noBomReminder:
-        'Todos los INI se guardan en UTF-8 sin BOM (CRLF). OnlyPatch.dll y OnlyPatch.ini nunca se incluyen dentro de tu mod.',
-      downloadPs1: 'Script .PS1',
-      downloadSourceZip: 'Código GitHub (.ZIP para .EXE)',
-      applyDesktopDisk: 'Escribir Directo en MO2 / Vortex / Data',
-      applyBrowserFolder: 'Aplicar en Carpeta Local',
-      downloadZip: 'Descargar .ZIP',
-      writingDisk: 'Escribiendo archivos de parche en disco...',
-      desktopSuccess: 'Escrito correctamente en',
     },
     toasts: {
       envScanned: 'Entorno escaneado',
       pluginsIndexed: 'Indexación completada',
       browserImported: 'Importación completada',
-      sampleRestored: 'Datos de ejemplo de Skyrim LE restaurados.',
-      addedSpidBatch: 'reglas añadidas a SPID.',
-      addedKidBatch: 'Regla KID creada con los registros seleccionados.',
-      addedOnlyPatchBatch: 'Regla OnlyPatch creada con los registros seleccionados.',
+      addedSpidBatch: 'reglas SPID creadas.',
+      addedKidBatch: 'Regla KID creada.',
+      addedOnlyPatchBatch: 'Regla OnlyPatch creada.',
+      insertedIntoRule: 'Objetivo añadido a la regla actual.',
+      importedIniRules: 'regla(s) importada(s) al editor.',
       pastedApplied: 'identificador(es) aplicado(s).',
       iniSaved: 'OnlyPatch.ini guardado.',
-      noBrowserWriteSupport:
-        'Tu navegador no permite escritura directa aquí. Usa "Seleccionar Carpeta" y exporta .ZIP.',
-      folderConnected: 'Carpeta conectada para escritura directa.',
-      directAccessBlocked:
-        'Acceso directo bloqueado en este contexto. Usa "Seleccionar Carpeta" y exporta .ZIP.',
+      diskSaved: 'Archivos INI guardados en disco.',
+      noBrowserWriteSupport: 'Escritura directa no soportada aquí. Conecta una carpeta en el paso 1.',
+      folderConnected: 'Carpeta conectada.',
+      directAccessBlocked: 'Acceso directo bloqueado en este navegador.',
     },
   },
 };
 
 export function getTranslator(locale: I18nLocale): AppStrings {
-  return TRANSLATIONS[locale] || TRANSLATIONS['pt-BR'];
+  return TRANSLATIONS[locale] || TRANSLATIONS.en;
 }

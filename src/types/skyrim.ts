@@ -274,8 +274,29 @@ export interface DetectedEnvironmentCandidate {
   gamePath: string;
 }
 
+export interface DetectedGameCandidate {
+  label: string;
+  gamePath: string;
+  dataDir: string;
+  tesvVersion: string;
+}
+
+export interface GameInstallInfo {
+  gamePath: string;
+  dataDir: string;
+  tesvExeExists: boolean;
+  tesvVersion: string;
+  skseLoaderExists: boolean;
+  skseRuntimeDllExists: boolean;
+  baseEsms: string[];
+  bsaFiles: string[];
+  skyrimIniExists: boolean;
+  sksePluginsCount: number;
+}
+
 export interface DetectEnvironmentsResult {
   candidates: DetectedEnvironmentCandidate[];
+  gameCandidates: DetectedGameCandidate[];
   skseLogsDir: string;
   preferredLanguage: string;
 }
@@ -309,8 +330,10 @@ export interface EnvironmentScanResult {
   dataDir: string;
   modsDir: string;
   profilesDir: string;
+  overwriteDir?: string;
   activeProfile: string;
   availableProfiles: string[];
+  gameInfo: GameInstallInfo;
   preferredLanguage: string;
   skseLogsDir: string;
   skseDlls: SkseDllStatus;
@@ -355,10 +378,15 @@ export interface DesktopBridge {
   platform: string;
   detectEnvironments: () => Promise<DetectEnvironmentsResult>;
   pickFolder: (title?: string) => Promise<string | null>;
-  scanEnvironment: (rootPath: string, profileName?: string) => Promise<EnvironmentScanResult>;
+  scanEnvironment: (
+    rootPath: string,
+    profileName?: string,
+    gameRootPath?: string,
+  ) => Promise<EnvironmentScanResult>;
   indexEnvironmentPlugins: (
     rootPath: string,
     profileName?: string,
+    gameRootPath?: string,
   ) => Promise<{plugins: PluginInfo[]; records: TesRecord[]}>;
   readSkseLogs: (customDir?: string) => Promise<SkseLogsResult>;
   saveOnlyPatchIni: (filePath: string, rawContent: string) => Promise<{ok: boolean; filePath: string}>;
@@ -366,6 +394,8 @@ export interface DesktopBridge {
     manager: 'MO2' | 'Vortex' | 'Data';
     targetRootPath: string;
     modsDir?: string;
+    overwriteDir?: string;
+    writeToOverwrite?: boolean;
     profilesDir?: string;
     activeProfile?: string;
     packName: string;
@@ -375,6 +405,7 @@ export interface DesktopBridge {
     includeMetaIni: boolean;
     activateInMo2: boolean;
   }) => Promise<{destRoot: string; writtenCount: number; written: string[]; activatedModlist: boolean}>;
+  openPath: (targetPath: string) => Promise<boolean>;
   onIndexProgress: (
     callback: (prog: {current: number; total: number; filename: string}) => void,
   ) => () => void;

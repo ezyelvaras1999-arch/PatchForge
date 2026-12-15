@@ -20,10 +20,12 @@ export function RuleSimulationPreview({locale, result}: RuleSimulationPreviewPro
           <Crosshair className="h-3.5 w-3.5" />
           <span>{t.simulator.title}</span>
         </div>
-        <span className="font-mono text-xs text-[#E6E3DC] tabular-nums">
-          {result.matchedRecords.length.toLocaleString()} {t.simulator.matchedOf}{' '}
-          {result.totalCategoryRecords.toLocaleString()}
-        </span>
+        {result.totalCategoryRecords > 0 && (
+          <span className="font-mono text-xs text-[#E6E3DC] tabular-nums">
+            {result.matchedRecords.length.toLocaleString()} {t.simulator.matchedOf}{' '}
+            {result.totalCategoryRecords.toLocaleString()}
+          </span>
+        )}
       </div>
 
       {result.totalCategoryRecords === 0 ? (

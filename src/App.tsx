@@ -1,7 +1,4 @@
-import {Archive} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {ExportModal} from './components/ExportModal';
-import {IniPreviewPanel} from './components/IniPreviewPanel';
 import {KidBuilderView} from './components/KidBuilderView';
 import {LoadOrderView} from './components/LoadOrderView';
 import {OnlyPatchBuilderView} from './components/OnlyPatchBuilderView';
@@ -10,37 +7,25 @@ import {RecordCatalogSidebar} from './components/RecordCatalogSidebar';
 import {SkseLogsView} from './components/SkseLogsView';
 import {SpidBuilderView} from './components/SpidBuilderView';
 import {parseBsaBuffer, type ParsedBsaHandle} from './core/bsaParser';
+import {parseExistingPatchToRules} from './core/iniImporter';
 import {analyzeFileList} from './core/modlistLoader';
 import {getFolderSpec} from './core/onlyPatchSchema';
 import {
   formatRecordForOnlyPatch,
   formatRecordForSpidOrKid,
   groupIniFiles,
-  validateKidRule,
-  validateOnlyPatchRule,
-  validateSpidRule,
 } from './core/patchEngine';
 import {buildStringTableForPlugin, parseTes4Plugin} from './core/tes4Parser';
-import {
-  INITIAL_KID_RULES,
-  INITIAL_ONLYPATCH_RULES,
-  INITIAL_SPID_RULES,
-  ONLYPATCH_PRESETS,
-  SAMPLE_EXISTING_PATCHES,
-  SAMPLE_MODS,
-  SAMPLE_PLUGINS,
-  SAMPLE_RECORDS,
-} from './data/skyrimPresets';
 import {getTranslator, LOCALE_LABELS} from './i18n/translations';
 import type {
   DetectedEnvironmentCandidate,
+  DetectedGameCandidate,
   EnvironmentScanResult,
   ExistingPatchFile,
   I18nLocale,
   KidRule,
   KidTargetType,
   ModEntry,
-  ModManagerTarget,
   OnlyPatchCategory,
   OnlyPatchRule,
   PatchWorkspace,
@@ -53,7 +38,7 @@ import type {
   WorkspaceTab,
 } from './types/skyrim';
 
-const STORAGE_KEY = 'skyrim_le_patchforge_workspace_v2';
+const STORAGE_KEY = 'skyrim_le_patchforge_workspace_v3';
 const LOCALE_STORAGE_KEY = 'skyrim_le_patchforge_locale_v1';
 
 function createId(prefix: string): string {
@@ -78,26 +63,24 @@ function loadSavedWorkspace(): PatchWorkspace {
       return {
         packName: parsed.packName || 'PatchForge - Skyrim LE',
         packVersion: parsed.packVersion || '1.0.0',
-        packAuthor: parsed.packAuthor || 'Modder LE',
+        packAuthor: parsed.packAuthor || 'PatchForge',
         modManager: parsed.modManager || 'MO2',
-        spidRules: Array.isArray(parsed.spidRules) ? parsed.spidRules : INITIAL_SPID_RULES,
-        kidRules: Array.isArray(parsed.kidRules) ? parsed.kidRules : INITIAL_KID_RULES,
-        onlyPatchRules: Array.isArray(parsed.onlyPatchRules)
-          ? parsed.onlyPatchRules
-          : INITIAL_ONLYPATCH_RULES,
+        spidRules: Array.isArray(parsed.spidRules) ? parsed.spidRules : [],
+        kidRules: Array.isArray(parsed.kidRules) ? parsed.kidRules : [],
+        onlyPatchRules: Array.isArray(parsed.onlyPatchRules) ? parsed.onlyPatchRules : [],
       };
     }
   } catch {
-    // Fallback to initial workspace
+    // Fallback to clean empty workspace
   }
   return {
     packName: 'PatchForge - Skyrim LE',
     packVersion: '1.0.0',
-    packAuthor: 'Modder LE',
+    packAuthor: 'PatchForge',
     modManager: 'MO2',
-    spidRules: INITIAL_SPID_RULES,
-    kidRules: INITIAL_KID_RULES,
-    onlyPatchRules: INITIAL_ONLYPATCH_RULES,
+    spidRules: [],
+    kidRules: [],
+    onlyPatchRules: [],
   };
 }
 
@@ -275,14 +258,17 @@ export default function App() {
   const [workspace, setWorkspace] = useState<PatchWorkspace>(() => loadSavedWorkspace());
 
   const [detectedCandidates, setDetectedCandidates] = useState<DetectedEnvironmentCandidate[]>([]);
+  const [detectedGames, setDetectedGames] = useState<DetectedGameCandidate[]>([]);
+  const [selectedManagerRoot, setSelectedManagerRoot] = useState<string>('');
+  const [selectedGameRoot, setSelectedGameRoot] = useState<string>('');
   const [scannedEnv, setScannedEnv] = useState<EnvironmentScanResult | null>(null);
   const [skseLogs, setSkseLogs] = useState<SkseLogsResult | null>(null);
   const [skypatcherHazards, setSkypatcherHazards] = useState<SkyPatcherHazard[]>([]);
 
-  const [mods, setMods] = useState<ModEntry[]>(() => (isDesktop ? [] : SAMPLE_MODS));
-  const [plugins, setPlugins] = useState<PluginInfo[]>(() => (isDesktop ? [] : SAMPLE_PLUGINS));
-  const [existingPatches, setExistingPatches] = useState<ExistingPatchFile[]>(SAMPLE_EXISTING_PATCHES);
-  const [records, setRecords] = useState<TesRecord[]>(() => (isDesktop ? [] : SAMPLE_RECORDS));
+  const [mods, setMods] = useState<ModEntry[]>([]);
+  const [plugins, setPlugins] = useState<PluginInfo[]>([]);
+  const [existingPatches, setExistingPatches] = useState<ExistingPatchFile[]>([]);
+  const [records, setRecords] = useState<TesRecord[]>([]);
   const [detectedManager, setDetectedManager] = useState<'MO2' | 'Vortex' | 'Data'>('MO2');
 
   const [selectedRecordIds, setSelectedRecordIds] = useState<string[]>([]);
@@ -304,7 +290,6 @@ export default function App() {
 
   const [directoryHandle, setDirectoryHandle] = useState<FileSystemDirectoryHandle | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [isExportOpen, setIsExportOpen] = useState(false);
   const [isPasteOpen, setIsPasteOpen] = useState(false);
 
   useEffect(() => {
@@ -331,13 +316,15 @@ export default function App() {
   }, []);
 
   const handleScanDesktopRoot = useCallback(
-    async (rootPath: string, profileName?: string) => {
+    async (managerRootPath: string, profileName?: string, gameRootPath?: string) => {
       const bridge = window.patchForgeDesktop;
-      if (!bridge) return;
+      if (!bridge || (!managerRootPath && !gameRootPath)) return;
       try {
-        const res = await bridge.scanEnvironment(rootPath, profileName);
+        const res = await bridge.scanEnvironment(managerRootPath, profileName, gameRootPath);
         setScannedEnv(res);
         setDetectedManager(res.manager);
+        if (res.rootPath) setSelectedManagerRoot(res.rootPath);
+        if (res.gamePath) setSelectedGameRoot(res.gamePath);
         setMods(res.mods);
         setPlugins(res.plugins);
         setExistingPatches(res.existingPatches);
@@ -374,13 +361,22 @@ export default function App() {
     (async () => {
       try {
         const detected = await bridge.detectEnvironments();
-        setDetectedCandidates(detected.candidates);
+        setDetectedCandidates(detected.candidates || []);
+        setDetectedGames(detected.gameCandidates || []);
+
+        const firstMgr = detected.candidates?.[0]?.rootPath || '';
+        const firstGame =
+          detected.gameCandidates?.[0]?.gamePath || detected.candidates?.[0]?.gamePath || '';
+
+        if (firstMgr) setSelectedManagerRoot(firstMgr);
+        if (firstGame) setSelectedGameRoot(firstGame);
+
         if (detected.skseLogsDir) {
           const logsRes = await bridge.readSkseLogs(detected.skseLogsDir);
           setSkseLogs(logsRes);
         }
-        if (detected.candidates.length > 0) {
-          await handleScanDesktopRoot(detected.candidates[0].rootPath);
+        if (firstMgr || firstGame) {
+          await handleScanDesktopRoot(firstMgr || firstGame, undefined, firstGame);
         }
       } catch {
         // Ignore initial auto-detect errors
@@ -390,13 +386,39 @@ export default function App() {
     return unsub;
   }, [handleScanDesktopRoot]);
 
-  const handlePickDesktopFolder = async () => {
+  const handlePickManagerFolder = async () => {
     const bridge = window.patchForgeDesktop;
     if (!bridge) return;
-    const picked = await bridge.pickFolder(t.loadorder.browseFolder);
+    const picked = await bridge.pickFolder(t.loadorder.browseManagerFolder);
     if (picked) {
-      await handleScanDesktopRoot(picked);
+      setSelectedManagerRoot(picked);
+      await handleScanDesktopRoot(picked, undefined, selectedGameRoot);
     }
+  };
+
+  const handlePickGameFolder = async () => {
+    const bridge = window.patchForgeDesktop;
+    if (!bridge) return;
+    const picked = await bridge.pickFolder(t.loadorder.browseGameFolder);
+    if (picked) {
+      setSelectedGameRoot(picked);
+      await handleScanDesktopRoot(selectedManagerRoot || picked, undefined, picked);
+    }
+  };
+
+  const handleSelectManagerRoot = async (rootPath: string) => {
+    setSelectedManagerRoot(rootPath);
+    await handleScanDesktopRoot(rootPath, undefined, selectedGameRoot);
+  };
+
+  const handleSelectGameRoot = async (gamePath: string) => {
+    setSelectedGameRoot(gamePath);
+    await handleScanDesktopRoot(selectedManagerRoot || gamePath, undefined, gamePath);
+  };
+
+  const handleOpenFolderPath = (targetPath: string) => {
+    if (!targetPath) return;
+    window.patchForgeDesktop?.openPath(targetPath);
   };
 
   const handleIndexDesktop = async () => {
@@ -407,6 +429,7 @@ export default function App() {
       const res = await bridge.indexEnvironmentPlugins(
         scannedEnv.rootPath,
         scannedEnv.activeProfile,
+        selectedGameRoot || scannedEnv.gamePath,
       );
       setPlugins(res.plugins);
       setRecords(res.records);
@@ -442,41 +465,33 @@ export default function App() {
     if (!bridge) return;
     await bridge.saveOnlyPatchIni(filePath, rawContent);
     if (scannedEnv) {
-      await handleScanDesktopRoot(scannedEnv.rootPath, scannedEnv.activeProfile);
+      await handleScanDesktopRoot(
+        scannedEnv.rootPath,
+        scannedEnv.activeProfile,
+        selectedGameRoot || scannedEnv.gamePath,
+      );
     }
     showToast(t.toasts.iniSaved);
   };
 
-  const generatedFiles = useMemo(
+  const allGeneratedFiles = useMemo(
     () => groupIniFiles(workspace.spidRules, workspace.kidRules, workspace.onlyPatchRules),
     [workspace.spidRules, workspace.kidRules, workspace.onlyPatchRules],
   );
+  const onlyPatchFiles = useMemo(
+    () => allGeneratedFiles.filter((f) => f.framework === 'OnlyPatch'),
+    [allGeneratedFiles],
+  );
+  const spidFiles = useMemo(
+    () => allGeneratedFiles.filter((f) => f.framework === 'SPID'),
+    [allGeneratedFiles],
+  );
+  const kidFiles = useMemo(
+    () => allGeneratedFiles.filter((f) => f.framework === 'KID'),
+    [allGeneratedFiles],
+  );
 
-  const {errorCount, warningCount} = useMemo(() => {
-    let errors = 0;
-    let warnings = 0;
-    for (const r of workspace.spidRules) {
-      if (!r.enabled) continue;
-      const d = validateSpidRule(r, workspace.spidRules, plugins, existingPatches, locale);
-      if (d.severity === 'error') errors++;
-      if (d.severity === 'warning') warnings++;
-    }
-    for (const r of workspace.kidRules) {
-      if (!r.enabled) continue;
-      const d = validateKidRule(r, workspace.kidRules, plugins, existingPatches, locale);
-      if (d.severity === 'error') errors++;
-      if (d.severity === 'warning') warnings++;
-    }
-    for (const r of workspace.onlyPatchRules) {
-      if (!r.enabled) continue;
-      const d = validateOnlyPatchRule(r, workspace.onlyPatchRules, plugins, existingPatches, locale);
-      if (d.severity === 'error') errors++;
-      if (d.severity === 'warning') warnings++;
-    }
-    return {errorCount: errors, warningCount: warnings};
-  }, [workspace, plugins, existingPatches, locale]);
-
-  // Browser Fallback File Importer (including BSA + STRINGS + TES4)
+  // Browser Fallback File Importer
   const handleImportFiles = async (files: File[]) => {
     try {
       const analyzed = await analyzeFileList(files);
@@ -486,7 +501,6 @@ export default function App() {
       if (analyzed.mods.length > 0) setMods(analyzed.mods);
       setExistingPatches(analyzed.existingPatches);
 
-      // Parse loose strings + BSA handles
       const looseStrings = new Map<string, Uint8Array>();
       for (const sf of analyzed.stringFiles) {
         looseStrings.set(sf.relPath.toLowerCase(), new Uint8Array(await sf.file.arrayBuffer()));
@@ -587,14 +601,37 @@ export default function App() {
     }
   };
 
-  const handleRestoreSample = () => {
-    setMods(SAMPLE_MODS);
-    setPlugins(SAMPLE_PLUGINS);
-    setExistingPatches(SAMPLE_EXISTING_PATCHES);
-    setSkypatcherHazards([]);
-    setRecords(SAMPLE_RECORDS);
-    setDetectedManager('MO2');
-    showToast(t.toasts.sampleRestored);
+  // Import existing scanned mod INI into editor
+  const handleImportExistingIni = (patchFile: ExistingPatchFile) => {
+    const parsed = parseExistingPatchToRules(patchFile);
+    if (parsed.framework === 'OnlyPatch') {
+      if (parsed.onlyPatchRules.length === 0) return;
+      setWorkspace((prev) => ({
+        ...prev,
+        onlyPatchRules: [...prev.onlyPatchRules, ...parsed.onlyPatchRules],
+      }));
+      setSelectedOpId(parsed.onlyPatchRules[0].id);
+      setActiveTab('onlypatch');
+      showToast(`${parsed.onlyPatchRules.length} ${t.toasts.importedIniRules}`);
+    } else if (parsed.framework === 'SPID') {
+      if (parsed.spidRules.length === 0) return;
+      setWorkspace((prev) => ({
+        ...prev,
+        spidRules: [...prev.spidRules, ...parsed.spidRules],
+      }));
+      setSelectedSpidId(parsed.spidRules[0].id);
+      setActiveTab('spid');
+      showToast(`${parsed.spidRules.length} ${t.toasts.importedIniRules}`);
+    } else {
+      if (parsed.kidRules.length === 0) return;
+      setWorkspace((prev) => ({
+        ...prev,
+        kidRules: [...prev.kidRules, ...parsed.kidRules],
+      }));
+      setSelectedKidId(parsed.kidRules[0].id);
+      setActiveTab('kid');
+      showToast(`${parsed.kidRules.length} ${t.toasts.importedIniRules}`);
+    }
   };
 
   // SPID CRUD
@@ -639,31 +676,96 @@ export default function App() {
   };
 
   // OnlyPatch CRUD
-  const addOnlyPatchRule = (
-    preset?: (typeof ONLYPATCH_PRESETS)[number],
-    initial?: Partial<OnlyPatchRule>,
-  ) => {
-    const category = preset?.category || initial?.category || 'weapon';
+  const addOnlyPatchRule = (initial?: Partial<OnlyPatchRule>) => {
+    const category = initial?.category || 'weapon';
     const spec = getFolderSpec(category);
-    const presetTitle = preset ? t.presets[preset.titleKey].title : '';
 
     const newRule: OnlyPatchRule = {
       id: createId('op'),
       enabled: true,
-      comment: presetTitle,
+      comment: '',
       category,
       targetFile: `PatchForge_${category}.ini`,
-      filterType: preset?.filterType || spec.primaryFilter,
-      targets: preset?.targets || '',
-      extraFilters: preset?.extraFilters || '',
-      operations: preset?.operations
-        ? preset.operations.map((o) => ({...o}))
-        : [{key: spec.actions[0]?.key || '', value: ''}],
+      filterType: spec.primaryFilter,
+      targets: '',
+      extraFilters: '',
+      operations: [{key: spec.actions[0]?.key || '', value: ''}],
       ...initial,
     };
     setWorkspace((prev) => ({...prev, onlyPatchRules: [...prev.onlyPatchRules, newRule]}));
     setSelectedOpId(newRule.id);
     setActiveTab('onlypatch');
+  };
+
+  const activeOnlyPatchRule = useMemo(
+    () =>
+      workspace.onlyPatchRules.find((r) => r.id === selectedOpId) ||
+      workspace.onlyPatchRules[0] ||
+      null,
+    [workspace.onlyPatchRules, selectedOpId],
+  );
+  const activeSpidRule = useMemo(
+    () => workspace.spidRules.find((r) => r.id === selectedSpidId) || workspace.spidRules[0] || null,
+    [workspace.spidRules, selectedSpidId],
+  );
+  const activeKidRule = useMemo(
+    () => workspace.kidRules.find((r) => r.id === selectedKidId) || workspace.kidRules[0] || null,
+    [workspace.kidRules, selectedKidId],
+  );
+
+  const hasActiveRuleForTab =
+    (activeTab === 'onlypatch' && Boolean(activeOnlyPatchRule)) ||
+    (activeTab === 'spid' && Boolean(activeSpidRule)) ||
+    (activeTab === 'kid' && Boolean(activeKidRule));
+
+  const handleInsertIntoCurrentRule = (record: TesRecord) => {
+    if (activeTab === 'onlypatch' && activeOnlyPatchRule) {
+      const token = formatRecordForOnlyPatch(record);
+      const existing = activeOnlyPatchRule.targets
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!existing.includes(token)) {
+        const nextTargets = [...existing, token].join(',');
+        setWorkspace((prev) => ({
+          ...prev,
+          onlyPatchRules: prev.onlyPatchRules.map((r) =>
+            r.id === activeOnlyPatchRule.id ? {...r, targets: nextTargets} : r,
+          ),
+        }));
+      }
+      showToast(t.toasts.insertedIntoRule);
+    } else if (activeTab === 'spid' && activeSpidRule) {
+      setWorkspace((prev) => ({
+        ...prev,
+        spidRules: prev.spidRules.map((r) =>
+          r.id === activeSpidRule.id
+            ? {
+                ...r,
+                formType: mapRecordToSpidType(record.recordType),
+                formOrEditorId: formatRecordForSpidOrKid(record),
+              }
+            : r,
+        ),
+      }));
+      showToast(t.toasts.insertedIntoRule);
+    } else if (activeTab === 'kid' && activeKidRule) {
+      const token = formatRecordForSpidOrKid(record);
+      const existing = activeKidRule.targets
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!existing.includes(token)) {
+        const nextTargets = [...existing, token].join(', ');
+        setWorkspace((prev) => ({
+          ...prev,
+          kidRules: prev.kidRules.map((r) =>
+            r.id === activeKidRule.id ? {...r, targets: nextTargets} : r,
+          ),
+        }));
+      }
+      showToast(t.toasts.insertedIntoRule);
+    }
   };
 
   const handleSendSingleToBuilder = (record: TesRecord) => {
@@ -679,10 +781,10 @@ export default function App() {
         targetType: mapRecordToKidType(record.recordType),
         targets: formatRecordForSpidOrKid(record),
       });
-    } else if (activeTab === 'onlypatch') {
+    } else {
       const cat = mapRecordToOnlyPatchCategory(record.recordType);
       const spec = getFolderSpec(cat);
-      addOnlyPatchRule(undefined, {
+      addOnlyPatchRule({
         comment: `${record.fullName}`,
         category: cat,
         targetFile: `PatchForge_${cat}.ini`,
@@ -728,7 +830,7 @@ export default function App() {
     } else {
       const cat = mapRecordToOnlyPatchCategory(batch[0].recordType);
       const spec = getFolderSpec(cat);
-      addOnlyPatchRule(undefined, {
+      addOnlyPatchRule({
         comment: `OnlyPatch (${batch.length})`,
         category: cat,
         targetFile: `PatchForge_${cat}.ini`,
@@ -769,7 +871,7 @@ export default function App() {
         targets: identifiers.map((i) => i.spidOrKid).join(', '),
       });
     } else {
-      addOnlyPatchRule(undefined, {
+      addOnlyPatchRule({
         comment: `OnlyPatch (${identifiers.length})`,
         targets: identifiers.map((i) => i.onlyPatch).join(','),
       });
@@ -777,9 +879,23 @@ export default function App() {
     showToast(`${identifiers.length} ${t.toasts.pastedApplied}`);
   };
 
+  const showCatalogSidebar =
+    activeTab === 'onlypatch' || activeTab === 'spid' || activeTab === 'kid';
+
+  const handleDesktopWritten = () => {
+    showToast(t.toasts.diskSaved);
+    if (scannedEnv) {
+      handleScanDesktopRoot(
+        scannedEnv.rootPath,
+        scannedEnv.activeProfile,
+        selectedGameRoot || scannedEnv.gamePath,
+      );
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0D0F12] text-[#E6E3DC]">
-      {/* Top Bar: 3 zones (Wordmark | Navigation | Language + Export CTA) */}
+      {/* Top Bar: 3 clean zones (Wordmark | Navigation | Language Switcher) */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-6 border-b border-[#252A34] bg-[#111419]/95 px-6 py-3.5 backdrop-blur">
         <a
           href="#top"
@@ -820,53 +936,46 @@ export default function App() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <div className="inline-flex items-center rounded border border-[#2A303B] bg-[#0D0F12] p-0.5 text-[11px] font-semibold">
-            {(['en', 'pt-BR', 'es'] as const).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => setLocale(lang)}
-                className={`rounded px-2 py-1 transition-colors whitespace-nowrap ${
-                  locale === lang
-                    ? 'bg-[#222730] text-[#DFBE7F]'
-                    : 'text-[#8E95A2] hover:text-[#E6E3DC]'
-                }`}
-              >
-                {LOCALE_LABELS[lang]}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsExportOpen(true)}
-            className="inline-flex items-center gap-2 rounded border border-[#C9A86A] bg-[#C9A86A] px-4 py-2 text-xs font-semibold text-[#111317] transition-colors hover:bg-[#DFBE7F] whitespace-nowrap shrink-0"
-          >
-            <Archive className="h-3.5 w-3.5" />
-            {t.nav.exportCta}
-          </button>
+        <div className="inline-flex shrink-0 items-center rounded border border-[#2A303B] bg-[#0D0F12] p-0.5 text-[11px] font-semibold">
+          {(['en', 'pt-BR', 'es'] as const).map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setLocale(lang)}
+              className={`rounded px-2 py-1 transition-colors whitespace-nowrap ${
+                locale === lang
+                  ? 'bg-[#222730] text-[#DFBE7F]'
+                  : 'text-[#8E95A2] hover:text-[#E6E3DC]'
+              }`}
+            >
+              {LOCALE_LABELS[lang]}
+            </button>
+          ))}
         </div>
       </header>
 
       {/* Main Workspace */}
       <div className="flex flex-1 flex-col lg:flex-row">
-        <RecordCatalogSidebar
-          locale={locale}
-          records={records}
-          activeTab={activeTab}
-          selectedIds={selectedRecordIds}
-          onToggleSelect={(id) =>
-            setSelectedRecordIds((prev) =>
-              prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-            )
-          }
-          onClearSelection={() => setSelectedRecordIds([])}
-          onSelectVisible={(ids) => setSelectedRecordIds(ids)}
-          onSendSingleToBuilder={handleSendSingleToBuilder}
-          onBatchSendToBuilder={handleBatchSendToBuilder}
-          onOpenPasteModal={() => setIsPasteOpen(true)}
-        />
+        {showCatalogSidebar && (
+          <RecordCatalogSidebar
+            locale={locale}
+            records={records}
+            hasActiveRule={hasActiveRuleForTab}
+            selectedIds={selectedRecordIds}
+            onToggleSelect={(id) =>
+              setSelectedRecordIds((prev) =>
+                prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+              )
+            }
+            onClearSelection={() => setSelectedRecordIds([])}
+            onSelectVisible={(ids) => setSelectedRecordIds(ids)}
+            onInsertIntoCurrentRule={handleInsertIntoCurrentRule}
+            onSendSingleToBuilder={handleSendSingleToBuilder}
+            onBatchSendToBuilder={handleBatchSendToBuilder}
+            onOpenPasteModal={() => setIsPasteOpen(true)}
+            onGoToScanner={() => setActiveTab('loadorder')}
+          />
+        )}
 
         <main className="flex min-w-0 flex-1 flex-col bg-[#0D0F12]">
           {activeTab === 'loadorder' && (
@@ -874,6 +983,9 @@ export default function App() {
               locale={locale}
               isDesktop={isDesktop}
               detectedCandidates={detectedCandidates}
+              detectedGames={detectedGames}
+              selectedManagerRoot={selectedManagerRoot}
+              selectedGameRoot={selectedGameRoot}
               scannedEnv={scannedEnv}
               mods={mods}
               plugins={plugins}
@@ -884,13 +996,25 @@ export default function App() {
               parsingStatus={parsingStatus}
               hasDirectoryWriteHandle={Boolean(directoryHandle)}
               directoryHandleName={directoryHandle?.name || null}
-              onSelectDesktopCandidate={(rootPath) => handleScanDesktopRoot(rootPath)}
-              onPickDesktopFolder={handlePickDesktopFolder}
+              onSelectManagerRoot={handleSelectManagerRoot}
+              onSelectGameRoot={handleSelectGameRoot}
+              onPickManagerFolder={handlePickManagerFolder}
+              onPickGameFolder={handlePickGameFolder}
+              onOpenFolderPath={handleOpenFolderPath}
               onChangeDesktopProfile={(prof) =>
-                scannedEnv && handleScanDesktopRoot(scannedEnv.rootPath, prof)
+                scannedEnv &&
+                handleScanDesktopRoot(
+                  scannedEnv.rootPath,
+                  prof,
+                  selectedGameRoot || scannedEnv.gamePath,
+                )
               }
               onRescanDesktop={() =>
-                scannedEnv && handleScanDesktopRoot(scannedEnv.rootPath, scannedEnv.activeProfile)
+                handleScanDesktopRoot(
+                  selectedManagerRoot || scannedEnv?.rootPath || selectedGameRoot,
+                  scannedEnv?.activeProfile,
+                  selectedGameRoot || scannedEnv?.gamePath,
+                )
               }
               onIndexDesktop={handleIndexDesktop}
               onImportFiles={handleImportFiles}
@@ -900,24 +1024,32 @@ export default function App() {
                   prev.map((p) => (p.filename === filename ? {...p, enabled: !p.enabled} : p)),
                 )
               }
-              onRestoreSample={handleRestoreSample}
+              onOpenIniInEditor={handleImportExistingIni}
             />
           )}
 
           {activeTab === 'onlypatch' && (
             <OnlyPatchBuilderView
               locale={locale}
+              isDesktop={isDesktop}
+              scannedEnv={scannedEnv}
+              packName={workspace.packName}
+              packVersion={workspace.packVersion}
+              packAuthor={workspace.packAuthor}
+              modManager={workspace.modManager}
+              directoryHandle={directoryHandle}
+              generatedFiles={onlyPatchFiles}
               rules={workspace.onlyPatchRules}
               loadedPlugins={plugins}
               existingPatches={existingPatches}
               records={records}
               selectedRuleId={selectedOpId}
               onSelectRule={setSelectedOpId}
-              onAddRule={(preset) => addOnlyPatchRule(preset)}
+              onAddRule={() => addOnlyPatchRule()}
               onDuplicateRule={(id) => {
                 const src = workspace.onlyPatchRules.find((r) => r.id === id);
                 if (src) {
-                  addOnlyPatchRule(undefined, {
+                  addOnlyPatchRule({
                     ...src,
                     id: undefined,
                     operations: src.operations.map((o) => ({...o})),
@@ -939,12 +1071,25 @@ export default function App() {
                   onlyPatchRules: prev.onlyPatchRules.filter((r) => r.id !== id),
                 }))
               }
+              onImportExistingIni={handleImportExistingIni}
+              onUpdatePackMeta={(patch) => setWorkspace((prev) => ({...prev, ...patch}))}
+              onRequestDirectoryHandle={handleConnectWritableFolder}
+              onDesktopWritten={handleDesktopWritten}
+              onOpenFolderPath={handleOpenFolderPath}
             />
           )}
 
           {activeTab === 'spid' && (
             <SpidBuilderView
               locale={locale}
+              isDesktop={isDesktop}
+              scannedEnv={scannedEnv}
+              packName={workspace.packName}
+              packVersion={workspace.packVersion}
+              packAuthor={workspace.packAuthor}
+              modManager={workspace.modManager}
+              directoryHandle={directoryHandle}
+              generatedFiles={spidFiles}
               rules={workspace.spidRules}
               loadedPlugins={plugins}
               existingPatches={existingPatches}
@@ -968,12 +1113,25 @@ export default function App() {
                   spidRules: prev.spidRules.filter((r) => r.id !== id),
                 }))
               }
+              onImportExistingIni={handleImportExistingIni}
+              onUpdatePackMeta={(patch) => setWorkspace((prev) => ({...prev, ...patch}))}
+              onRequestDirectoryHandle={handleConnectWritableFolder}
+              onDesktopWritten={handleDesktopWritten}
+              onOpenFolderPath={handleOpenFolderPath}
             />
           )}
 
           {activeTab === 'kid' && (
             <KidBuilderView
               locale={locale}
+              isDesktop={isDesktop}
+              scannedEnv={scannedEnv}
+              packName={workspace.packName}
+              packVersion={workspace.packVersion}
+              packAuthor={workspace.packAuthor}
+              modManager={workspace.modManager}
+              directoryHandle={directoryHandle}
+              generatedFiles={kidFiles}
               rules={workspace.kidRules}
               loadedPlugins={plugins}
               existingPatches={existingPatches}
@@ -997,6 +1155,11 @@ export default function App() {
                   kidRules: prev.kidRules.filter((r) => r.id !== id),
                 }))
               }
+              onImportExistingIni={handleImportExistingIni}
+              onUpdatePackMeta={(patch) => setWorkspace((prev) => ({...prev, ...patch}))}
+              onRequestDirectoryHandle={handleConnectWritableFolder}
+              onDesktopWritten={handleDesktopWritten}
+              onOpenFolderPath={handleOpenFolderPath}
             />
           )}
 
@@ -1012,13 +1175,6 @@ export default function App() {
             />
           )}
         </main>
-
-        <IniPreviewPanel
-          locale={locale}
-          files={generatedFiles}
-          errorCount={errorCount}
-          warningCount={warningCount}
-        />
       </div>
 
       {/* Toast Notification */}
@@ -1028,32 +1184,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Modals */}
+      {/* Paste IDs Modal */}
       <PasteIdentifiersModal
         locale={locale}
         isOpen={isPasteOpen}
         loadedPlugins={plugins}
         onClose={() => setIsPasteOpen(false)}
         onApplyParsed={handleApplyPasted}
-      />
-
-      <ExportModal
-        locale={locale}
-        isDesktop={isDesktop}
-        scannedEnv={scannedEnv}
-        isOpen={isExportOpen}
-        packName={workspace.packName}
-        packVersion={workspace.packVersion}
-        packAuthor={workspace.packAuthor}
-        modManager={workspace.modManager}
-        files={generatedFiles}
-        directoryHandle={directoryHandle}
-        onUpdatePackMeta={(patch) => setWorkspace((prev) => ({...prev, ...patch}))}
-        onRequestDirectoryHandle={handleConnectWritableFolder}
-        onDesktopWritten={() =>
-          scannedEnv && handleScanDesktopRoot(scannedEnv.rootPath, scannedEnv.activeProfile)
-        }
-        onClose={() => setIsExportOpen(false)}
       />
     </div>
   );

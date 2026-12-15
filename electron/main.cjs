@@ -1,4 +1,4 @@
-const {app, BrowserWindow, dialog, ipcMain} = require('electron');
+const {app, BrowserWindow, dialog, ipcMain, shell} = require('electron');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -56,28 +56,30 @@ function registerIpcHandlers(mainWin) {
 
   ipcMain.handle('pf:pick-folder', async (_event, title) => {
     const res = await dialog.showOpenDialog(mainWin, {
-      title: title || 'Select MO2 / Vortex / Skyrim Data Folder',
+      title: title || 'Select Folder',
       properties: ['openDirectory'],
     });
     if (res.canceled || res.filePaths.length === 0) return null;
     return res.filePaths[0];
   });
 
-  ipcMain.handle('pf:scan-environment', async (_event, {rootPath, profileName}) => {
-    const scanned = scanEnvironment(rootPath, profileName);
+  ipcMain.handle('pf:scan-environment', async (_event, {rootPath, profileName, gameRootPath}) => {
+    const scanned = scanEnvironment(rootPath, profileName, gameRootPath);
     lastScanResult = scanned;
-    // Strip heavy vfsEntries array from initial lightweight payload
     const {vfsEntries: _ignored, ...summary} = scanned;
     return summary;
   });
 
-  ipcMain.handle('pf:index-plugins', async (_event, {rootPath, profileName}) => {
+  ipcMain.handle('pf:index-plugins', async (_event, {rootPath, profileName, gameRootPath}) => {
+    const normRoot = rootPath ? path.normalize(rootPath) : '';
+    const normGame = gameRootPath ? path.normalize(gameRootPath) : '';
     const scanData =
       lastScanResult &&
-      lastScanResult.rootPath === path.normalize(rootPath) &&
-      (!profileName || lastScanResult.activeProfile === profileName)
+      lastScanResult.rootPath === normRoot &&
+      (!profileName || lastScanResult.activeProfile === profileName) &&
+      (!normGame || lastScanResult.gamePath === normGame)
         ? lastScanResult
-        : scanEnvironment(rootPath, profileName);
+        : scanEnvironment(rootPath, profileName, gameRootPath);
 
     lastScanResult = scanData;
 
@@ -98,6 +100,14 @@ function registerIpcHandlers(mainWin) {
 
   ipcMain.handle('pf:apply-patch-disk', async (_event, payload) => {
     return applyPatchFilesToDisk(payload);
+  });
+
+  ipcMain.handle('pf:open-path', async (_event, targetPath) => {
+    if (targetPath && fs.existsSync(targetPath)) {
+      await shell.openPath(targetPath);
+      return true;
+    }
+    return false;
   });
 }
 
